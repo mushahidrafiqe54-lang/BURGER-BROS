@@ -1,0 +1,6 @@
+{
+  "name": "BURGER BROS",
+  "description": "Craft smash burgers, loaded fries, combos, and desserts. Complete multi-page restaurant ordering website with menu, shop, catering, customer accounts, and admin dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
