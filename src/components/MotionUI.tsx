@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowUp, Flame } from 'lucide-react';
+import { ArrowUp } from 'lucide-react';
 
 /**
  * Scroll-triggered reveal wrapper using IntersectionObserver.
@@ -681,12 +681,13 @@ export const SpinningStampBadge: React.FC<{
           </textPath>
         </text>
       </svg>
-      <div
-        className={`relative z-10 w-10 h-10 rounded-full flex items-center justify-center ${
-          dark ? 'bg-[#FFBD24] text-[#080808]' : 'bg-[#080808] text-[#FFBD24]'
-        }`}
-      >
-        <Flame className="w-5 h-5" />
+      <div className="relative z-10 w-12 h-12 sm:w-14 sm:h-14 rounded-full overflow-hidden bg-[#080808] ring-2 ring-[#FFBD24]/70 shadow-md">
+        <img
+          src="/src/assets/images/burger_bros_logo_1798529135210.jpg"
+          alt="Burger Bros emblem"
+          decoding="async"
+          className="w-full h-full object-cover"
+        />
       </div>
     </div>
   );

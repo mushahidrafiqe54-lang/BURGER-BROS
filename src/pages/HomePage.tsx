@@ -28,8 +28,9 @@ import {
   SplitHeading,
   SpotlightSection,
 } from '../components/MotionUI';
+import { ExplodedBurgerHero } from '../components/ExplodedBurgerHero';
 
-export const HomePage: React.FC = () => {
+export const HomePage: React.FC<{ introDone?: boolean }> = ({ introDone = true }) => {
   const { navigate, products, categories, reviews, settings } = useApp();
 
   const bestsellers = products.filter((p) => p.isBestseller).slice(0, 6);
@@ -39,101 +40,105 @@ export const HomePage: React.FC = () => {
   return (
     <div className="bg-[#F8F7F4]">
       {/* HERO SECTION */}
-      <SpotlightSection className="bg-[#080808]">
-        <div className="absolute inset-0 overflow-hidden">
-          <ParallaxFrame speed={14} className="w-full h-full">
-            <SmartImage
-              src={IMAGES.heroBurger}
-              alt="Signature triple smash cheeseburger on matte black slate"
-              eager
-              className="w-full h-full object-cover object-[78%_center] brightness-105 contrast-105"
-            />
-          </ParallaxFrame>
+      <SpotlightSection className="bg-[#080808] overflow-hidden">
+        {/* Background atmosphere: subtle ambient embers & radial golden warmth */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-r from-[#080808]/85 via-[#080808]/35 to-transparent"
+            className="animate-orb-drift absolute -top-24 left-1/4 w-[420px] h-[420px] rounded-full bg-[#FFBD24]/10 blur-[120px]"
           />
-          {/* Subtle drifting golden ambient glow orb */}
           <div
             aria-hidden="true"
-            className="animate-orb-drift pointer-events-none absolute -top-24 left-1/4 w-[420px] h-[420px] rounded-full bg-[#FFBD24]/12 blur-[110px]"
+            className="absolute top-1/2 right-[8%] -translate-y-1/2 w-[520px] h-[520px] rounded-full bg-[#E86F0C]/14 blur-[130px]"
           />
           <FloatingEmbers />
         </div>
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28 lg:py-32">
-          <div className="hidden lg:block absolute top-14 right-8 z-10 animate-hero-up" style={{ animationDelay: '380ms' }}>
-            <SpinningStampBadge />
-          </div>
-          <div className="max-w-2xl">
-            <p
-              className="text-xs sm:text-sm font-bold uppercase tracking-[0.22em] text-[#FFBD24] mb-4 animate-hero-up"
-              style={{ animationDelay: '40ms' }}
-            >
-              Craft Smash Kitchen · Est. 2019
-            </p>
-            <SplitHeading
-              text={settings.heroHeading}
-              as="h1"
-              immediate
-              baseDelay={90}
-              wordStep={55}
-              className="font-display text-5xl sm:text-6xl lg:text-7xl font-bold uppercase tracking-tight text-white leading-[0.98] text-balance drop-shadow-[0_2px_14px_rgba(0,0,0,0.45)]"
-            />
-            <p
-              className="mt-6 text-base sm:text-lg text-white/90 leading-relaxed max-w-xl animate-hero-up"
-              style={{ animationDelay: '220ms' }}
-            >
-              {settings.heroSubheading}
-            </p>
-            <div
-              className="mt-9 flex flex-wrap items-center gap-4 animate-hero-up"
-              style={{ animationDelay: '320ms' }}
-            >
-              <MagneticButton
-                onClick={() => navigate('/shop')}
-                className="btn-sheen inline-flex items-center gap-2 px-8 h-13 rounded-lg bg-[#FFBD24] hover:bg-[#E5A617] text-[#080808] text-sm font-extrabold uppercase tracking-wider transition-colors cursor-pointer whitespace-nowrap shadow-[0_8px_28px_rgba(255,189,36,0.28)]"
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-16 sm:py-16 lg:py-20">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+            {/* Left column: Headline, subheading, CTAs, stats */}
+            <div className="lg:col-span-6 order-2 lg:order-1">
+              <p
+                className="text-xs sm:text-sm font-bold uppercase tracking-[0.22em] text-[#FFBD24] mb-4 animate-hero-up"
+                style={{ animationDelay: '40ms' }}
               >
-                Order Online
-                <ArrowRight className="w-4 h-4" />
-              </MagneticButton>
-              <MagneticButton
-                onClick={() => navigate('/menu')}
-                strength={0.2}
-                className="inline-flex items-center gap-2 px-8 h-13 rounded-lg border-2 border-white/85 bg-[#080808]/35 backdrop-blur-[2px] hover:border-[#FFBD24] hover:text-[#FFBD24] text-white text-sm font-extrabold uppercase tracking-wider transition-colors cursor-pointer whitespace-nowrap"
+                Craft Smash Kitchen · Est. 2019
+              </p>
+              <SplitHeading
+                text={settings.heroHeading}
+                as="h1"
+                immediate
+                baseDelay={90}
+                wordStep={55}
+                className="font-display text-5xl sm:text-6xl lg:text-7xl font-bold uppercase tracking-tight text-white leading-[0.98] text-balance drop-shadow-[0_2px_14px_rgba(0,0,0,0.45)]"
+              />
+              <p
+                className="mt-6 text-base sm:text-lg text-white/90 leading-relaxed max-w-xl animate-hero-up"
+                style={{ animationDelay: '220ms' }}
               >
-                View Menu
-              </MagneticButton>
+                {settings.heroSubheading}
+              </p>
+              <div
+                className="mt-9 flex flex-wrap items-center gap-4 animate-hero-up"
+                style={{ animationDelay: '320ms' }}
+              >
+                <MagneticButton
+                  onClick={() => navigate('/shop')}
+                  className="btn-sheen inline-flex items-center gap-2 px-8 h-13 rounded-lg bg-[#FFBD24] hover:bg-[#E5A617] text-[#080808] text-sm font-extrabold uppercase tracking-wider transition-colors cursor-pointer whitespace-nowrap shadow-[0_8px_28px_rgba(255,189,36,0.28)]"
+                >
+                  Order Online
+                  <ArrowRight className="w-4 h-4" />
+                </MagneticButton>
+                <MagneticButton
+                  onClick={() => navigate('/menu')}
+                  strength={0.2}
+                  className="inline-flex items-center gap-2 px-8 h-13 rounded-lg border-2 border-white/85 bg-[#080808]/35 backdrop-blur-[2px] hover:border-[#FFBD24] hover:text-[#FFBD24] text-white text-sm font-extrabold uppercase tracking-wider transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  View Menu
+                </MagneticButton>
+              </div>
+              <div
+                className="mt-10 pt-8 border-t border-white/20 grid grid-cols-3 gap-6 max-w-lg tabular-nums animate-hero-up"
+                style={{ animationDelay: '420ms' }}
+              >
+                <div>
+                  <p className="font-display text-3xl font-bold text-[#FFBD24]">
+                    <CountUp target={100} suffix="%" />
+                  </p>
+                  <p className="text-xs text-white/75 mt-0.5">Fresh Dry-Aged Beef</p>
+                </div>
+                <div>
+                  <p className="font-display text-3xl font-bold text-white">
+                    <CountUp target={4.9} decimals={1} suffix=" / 5" />
+                  </p>
+                  <p className="text-xs text-white/75 mt-0.5">Avg. Guest Rating</p>
+                </div>
+                <div>
+                  <p className="font-display text-3xl font-bold text-white">
+                    <CountUp target={25} suffix=" Min" />
+                  </p>
+                  <p className="text-xs text-white/75 mt-0.5">Hot Avg. Delivery</p>
+                </div>
+              </div>
             </div>
-            <div
-              className="mt-10 pt-8 border-t border-white/20 grid grid-cols-3 gap-6 max-w-lg tabular-nums animate-hero-up"
-              style={{ animationDelay: '420ms' }}
-            >
-              <div>
-                <p className="font-display text-3xl font-bold text-[#FFBD24]">
-                  <CountUp target={100} suffix="%" />
-                </p>
-                <p className="text-xs text-white/75 mt-0.5">Fresh Dry-Aged Beef</p>
+
+            {/* Right column: Exploded 8-layer flame-grilled burger stack stage */}
+            <div className="lg:col-span-6 order-1 lg:order-2 relative flex items-center justify-center">
+              <div
+                className="hidden sm:block absolute top-2 right-0 lg:-right-2 z-20 animate-hero-up"
+                style={{ animationDelay: '460ms' }}
+              >
+                <SpinningStampBadge />
               </div>
-              <div>
-                <p className="font-display text-3xl font-bold text-white">
-                  <CountUp target={4.9} decimals={1} suffix=" / 5" />
-                </p>
-                <p className="text-xs text-white/75 mt-0.5">Avg. Guest Rating</p>
-              </div>
-              <div>
-                <p className="font-display text-3xl font-bold text-white">
-                  <CountUp target={25} suffix=" Min" />
-                </p>
-                <p className="text-xs text-white/75 mt-0.5">Hot Avg. Delivery</p>
-              </div>
+              <ExplodedBurgerHero introDone={introDone} />
             </div>
           </div>
         </div>
+
         {/* Animated scroll-down cue line */}
         <div
           aria-hidden="true"
-          className="hidden sm:flex flex-col items-center gap-2 absolute bottom-5 left-1/2 -translate-x-1/2 pointer-events-none"
+          className="hidden sm:flex flex-col items-center gap-2 absolute bottom-4 left-1/2 -translate-x-1/2 pointer-events-none"
         >
           <span className="text-[10px] font-bold uppercase tracking-[0.26em] text-white/60">
             Scroll

@@ -1,6 +1,7 @@
 import React from 'react';
 import { AppProvider, useApp } from './context/AppContext';
 import { Layout } from './components/Layout';
+import { IntroSplash } from './components/IntroSplash';
 import { HomePage } from './pages/HomePage';
 import { ShopPage } from './pages/ShopPage';
 import { MenuPage } from './pages/MenuPage';
@@ -16,12 +17,12 @@ import { AuthPage } from './pages/AuthPage';
 import { AccountPage } from './pages/AccountPage';
 import { AdminDashboardPage } from './pages/AdminDashboardPage';
 
-const PageRouter: React.FC = () => {
+const PageRouter: React.FC<{ introDone: boolean }> = ({ introDone }) => {
   const { route } = useApp();
 
   switch (route.path) {
     case '/':
-      return <HomePage />;
+      return <HomePage introDone={introDone} />;
     case '/shop':
       return <ShopPage />;
     case '/menu':
@@ -53,7 +54,7 @@ const PageRouter: React.FC = () => {
     case '/admin':
       return <AdminDashboardPage />;
     default:
-      return <HomePage />;
+      return <HomePage introDone={introDone} />;
   }
 };
 
@@ -100,11 +101,17 @@ class ErrorBoundary extends React.Component<
 }
 
 export default function App() {
+  const [introDone, setIntroDone] = React.useState<boolean>(() => {
+    if (typeof window === 'undefined') return true;
+    return Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+  });
+
   return (
     <AppProvider>
+      <IntroSplash onComplete={() => setIntroDone(true)} />
       <Layout>
         <ErrorBoundary>
-          <PageRouter />
+          <PageRouter introDone={introDone} />
         </ErrorBoundary>
       </Layout>
     </AppProvider>

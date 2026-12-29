@@ -16,11 +16,13 @@ import { Product } from '../types';
 import { useApp } from '../context/AppContext';
 import { FloatingEmbers, SplitHeading, TiltSurface } from './MotionUI';
 
+export const LOGO_SRC = '/src/assets/images/burger_bros_logo_1798529135210.jpg';
+
 export const BurgerBrosLogo: React.FC<{
   inverted?: boolean;
   size?: 'sm' | 'md' | 'lg';
 }> = ({ inverted = true, size = 'md' }) => {
-  const iconSize = size === 'sm' ? 28 : size === 'lg' ? 42 : 34;
+  const iconSize = size === 'sm' ? 'w-8 h-8' : size === 'lg' ? 'w-12 h-12' : 'w-10 h-10';
   const textClass =
     size === 'sm'
       ? 'text-lg tracking-wider'
@@ -30,43 +32,14 @@ export const BurgerBrosLogo: React.FC<{
 
   return (
     <span className="inline-flex items-center gap-2.5 whitespace-nowrap shrink-0 select-none">
-      <svg
-        width={iconSize}
-        height={iconSize}
-        viewBox="0 0 40 40"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        aria-hidden="true"
-        className="shrink-0"
-      >
-        <rect
-          width="40"
-          height="40"
-          rx="8"
-          fill="#FFBD24"
-        />
-        {/* Top brioche bun */}
-        <path
-          d="M9 18.5C9 12.701 13.925 9 20 9C26.075 9 31 12.701 31 18.5H9Z"
-          fill="#080808"
-        />
-        {/* Sesame seeds */}
-        <circle cx="15.5" cy="14" r="1.1" fill="#FFBD24" />
-        <circle cx="20" cy="12.5" r="1.1" fill="#FFBD24" />
-        <circle cx="24.5" cy="14" r="1.1" fill="#FFBD24" />
-        {/* Cheese wave */}
-        <path
-          d="M8.5 21H31.5V23.2L26.5 25.5L22.5 23.2L17.5 25.5L13.5 23.2L8.5 21Z"
-          fill="#080808"
-        />
-        {/* Smash patty */}
-        <rect x="7.5" y="21" width="25" height="3.2" rx="1.6" fill="#080808" />
-        {/* Bottom bun */}
-        <path
-          d="M9.5 27.5H30.5C30.5 29.985 28.485 31.5 26 31.5H14C11.515 31.5 9.5 29.985 9.5 27.5Z"
-          fill="#080808"
-        />
-      </svg>
+      <img
+        src={LOGO_SRC}
+        alt="Burger Bros logo"
+        decoding="async"
+        className={`${iconSize} rounded-lg object-cover shrink-0 bg-[#080808] ${
+          inverted ? 'ring-1 ring-[#FFBD24]/45' : 'ring-1 ring-[#080808]/15 shadow-sm'
+        }`}
+      />
       <span
         className={`font-display font-bold uppercase leading-none ${textClass} ${
           inverted ? 'text-white' : 'text-[#080808]'
@@ -253,8 +226,8 @@ export const ProductCard: React.FC<{
           {product.shortDescription}
         </p>
 
-        <div className="pt-3 border-t border-[#F0EEE9] flex items-center justify-between gap-3">
-          <div className="tabular-nums flex items-baseline gap-2">
+        <div className="pt-3 border-t border-[#F0EEE9] flex items-center justify-between gap-2 min-w-0">
+          <div className="tabular-nums flex items-baseline gap-1.5 min-w-0 flex-wrap">
             <span className="text-lg font-extrabold text-[#080808]">
               {settings.currency}
               {product.price.toFixed(2)}
@@ -271,7 +244,7 @@ export const ProductCard: React.FC<{
             type="button"
             disabled={!product.inStock}
             onClick={handleQuickAdd}
-            className={`btn-sheen inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider whitespace-nowrap shrink-0 transition-all duration-200 active:scale-95 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+            className={`btn-sheen inline-flex items-center gap-1 px-3 py-2 rounded-lg text-[11px] sm:text-xs font-bold uppercase tracking-wider whitespace-nowrap shrink-0 transition-all duration-200 active:scale-95 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
               justAdded
                 ? 'bg-[#FFBD24] text-[#080808]'
                 : 'bg-[#080808] text-white hover:bg-[#FFBD24] hover:text-[#080808]'
