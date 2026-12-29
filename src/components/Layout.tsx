@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { BurgerBrosLogo, SmartImage } from './BrandUI';
-import { ScrollProgressBar, ScrollToTopButton } from './MotionUI';
+import { CustomCursor, ScrollProgressBar, ScrollToTopButton } from './MotionUI';
 
 const NAV_ITEMS = [
   { label: 'Home', path: '/' },
@@ -269,7 +269,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
 
         {/* Expandable Search Bar */}
         {searchOpen && (
-          <div className="bg-[#141414] border-t border-white/10">
+          <div className="bg-[#141414] border-t border-white/10 animate-drop-in">
             <div className="max-w-3xl mx-auto px-4 py-4">
               <form onSubmit={handleSearchSubmit} className="flex gap-2">
                 <div className="relative flex-1">
@@ -333,7 +333,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
 
         {/* Mobile Drawer Navigation */}
         {mobileOpen && (
-          <div className="lg:hidden bg-[#080808] border-t border-white/10 px-4 py-4">
+          <div className="lg:hidden bg-[#080808] border-t border-white/10 px-4 py-4 animate-drop-in">
             <nav className="flex flex-col space-y-1">
               {NAV_ITEMS.map((item) => (
                 <button
@@ -581,10 +581,10 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
         <div className="fixed inset-0 z-50 flex justify-end">
           <div
             onClick={() => setCartDrawerOpen(false)}
-            className="absolute inset-0 bg-[#080808]/60 backdrop-blur-[2px]"
+            className="absolute inset-0 bg-[#080808]/60 backdrop-blur-[2px] animate-backdrop-in"
             aria-hidden="true"
           />
-          <aside className="relative w-full max-w-md bg-white h-full shadow-2xl flex flex-col">
+          <aside className="relative w-full max-w-md bg-white h-full shadow-2xl flex flex-col animate-drawer-in">
             <div className="px-6 py-5 bg-[#080808] text-white flex items-center justify-between">
               <div>
                 <h2 className="font-display text-xl font-bold uppercase tracking-wider">
@@ -732,6 +732,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
         </div>
       )}
 
+      <CustomCursor />
       <ScrollToTopButton />
       <ToastStack toasts={toasts} dismissToast={dismissToast} />
     </div>
@@ -748,7 +749,7 @@ const ToastStack: React.FC<{
       {toasts.map((toast) => (
         <div
           key={toast.id}
-          className={`pointer-events-auto flex items-center justify-between gap-3 px-4 py-3 rounded-lg shadow-xl text-sm font-semibold border ${
+          className={`pointer-events-auto animate-toast-in flex items-center justify-between gap-3 px-4 py-3 rounded-lg shadow-xl text-sm font-semibold border ${
             toast.tone === 'error'
               ? 'bg-red-950 text-white border-red-700'
               : toast.tone === 'info'

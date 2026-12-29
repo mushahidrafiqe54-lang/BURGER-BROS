@@ -76,10 +76,33 @@ function loadState(): PersistedState {
       );
       const baseProducts = existingProducts.length ? existingProducts : INITIAL_PRODUCTS;
       const existingIds = new Set(baseProducts.map((p) => p.id));
+      const seedProductMap = new Map(INITIAL_PRODUCTS.map((p) => [p.id, p]));
+      const syncedProducts = baseProducts.map((p) => {
+        const seed = seedProductMap.get(p.id);
+        if (!seed || !p.image?.startsWith('/src/assets/images/')) return p;
+        return {
+          ...p,
+          image: seed.image,
+          imagePosition: seed.imagePosition,
+          gallery: seed.gallery,
+        };
+      });
       const mergedProducts = [
-        ...baseProducts,
+        ...syncedProducts,
         ...INITIAL_PRODUCTS.filter((p) => !existingIds.has(p.id)),
       ];
+      const seedOutletMap = new Map(INITIAL_OUTLETS.map((o) => [o.id, o]));
+      const syncedOutlets = asArray(parsed.outlets, INITIAL_OUTLETS).map((o) => {
+        const seed = seedOutletMap.get(o.id);
+        if (!seed || !o.image?.startsWith('/src/assets/images/')) return o;
+        return { ...o, image: seed.image };
+      });
+      const seedBlogMap = new Map(INITIAL_BLOG_POSTS.map((b) => [b.id, b]));
+      const syncedBlogPosts = asArray(parsed.blogPosts, INITIAL_BLOG_POSTS).map((b) => {
+        const seed = seedBlogMap.get(b.id);
+        if (!seed || !b.image?.startsWith('/src/assets/images/')) return b;
+        return { ...b, image: seed.image };
+      });
       const rawSettings = parsed.settings || ({} as Partial<WebsiteSettings>);
       const settings: WebsiteSettings = {
         ...INITIAL_SETTINGS,
@@ -94,27 +117,44 @@ function loadState(): PersistedState {
             ? Number(rawSettings.freeDeliveryThreshold)
             : INITIAL_SETTINGS.freeDeliveryThreshold,
       };
+      const productImgMap = new Map(mergedProducts.map((p) => [p.id, { image: p.image, imagePosition: p.imagePosition }]));
       const safeCart = Array.isArray(parsed.cart)
-        ? parsed.cart.filter(
-            (item) =>
-              item &&
-              typeof item.key === 'string' &&
-              typeof item.productId === 'string' &&
-              Number.isFinite(item.unitPrice) &&
-              Number.isFinite(item.quantity) &&
-              item.quantity > 0,
-          )
+        ? parsed.cart
+            .filter(
+              (item) =>
+                item &&
+                typeof item.key === 'string' &&
+                typeof item.productId === 'string' &&
+                Number.isFinite(item.unitPrice) &&
+                Number.isFinite(item.quantity) &&
+                item.quantity > 0,
+            )
+            .map((item) => {
+              const latest = productImgMap.get(item.productId);
+              if (!latest || !item.image?.startsWith('/src/assets/images/')) return item;
+              return { ...item, image: latest.image, imagePosition: latest.imagePosition };
+            })
         : [];
+      const syncedOrders = (Array.isArray(parsed.orders) ? parsed.orders : INITIAL_ORDERS).map((o) => ({
+        ...o,
+        items: Array.isArray(o.items)
+          ? o.items.map((it) => {
+              const latest = productImgMap.get(it.productId);
+              if (!latest || !it.image?.startsWith('/src/assets/images/')) return it;
+              return { ...it, image: latest.image };
+            })
+          : [],
+      }));
       return {
         products: mergedProducts,
         categories: asArray(parsed.categories, INITIAL_CATEGORIES),
-        outlets: asArray(parsed.outlets, INITIAL_OUTLETS),
+        outlets: syncedOutlets,
         cateringPackages: asArray(parsed.cateringPackages, INITIAL_CATERING_PACKAGES),
-        blogPosts: asArray(parsed.blogPosts, INITIAL_BLOG_POSTS),
+        blogPosts: syncedBlogPosts,
         reviews: asArray(parsed.reviews, INITIAL_REVIEWS),
         coupons: asArray(parsed.coupons, INITIAL_COUPONS),
         users: asArray(parsed.users, INITIAL_USERS),
-        orders: Array.isArray(parsed.orders) ? parsed.orders : INITIAL_ORDERS,
+        orders: syncedOrders,
         settings,
         cart: safeCart,
         wishlist: Array.isArray(parsed.wishlist) ? parsed.wishlist : [],

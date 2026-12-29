@@ -343,6 +343,167 @@
   animation: slowSpin 16s linear infinite;
 }
 
+/* Word-by-word split mask reveal */
+@keyframes wordRevealUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 115%, 0) rotate(2deg);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+}
+
+.word-reveal-item {
+  display: inline-block;
+  opacity: 0;
+  transform: translate3d(0, 115%, 0) rotate(2deg);
+  will-change: transform, opacity;
+}
+
+.word-reveal-item.is-visible {
+  animation: wordRevealUp 0.68s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Clip-path curtain wipe for food photography & banners */
+.clip-reveal {
+  clip-path: inset(0 0 100% 0);
+  transform: scale(1.06);
+  transition: clip-path 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: clip-path, transform;
+}
+
+.clip-reveal.clip-left {
+  clip-path: inset(0 100% 0 0);
+}
+
+.clip-reveal.clip-right {
+  clip-path: inset(0 0 0 100%);
+}
+
+.clip-reveal.is-visible {
+  clip-path: inset(0 0 0 0);
+  transform: scale(1);
+}
+
+/* Subtle rising golden grill embers */
+@keyframes emberRise {
+  0% {
+    transform: translate3d(0, 20px, 0) scale(0.6);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.75;
+  }
+  80% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translate3d(var(--ember-drift, 18px), -170px, 0) scale(1.1);
+    opacity: 0;
+  }
+}
+
+.animate-ember {
+  animation: emberRise var(--ember-dur, 7s) ease-in-out var(--ember-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+/* Drawer / backdrop / dropdown / toast springs */
+@keyframes drawerSlideIn {
+  from {
+    transform: translate3d(100%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes backdropFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes dropSlideDown {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes toastSlideIn {
+  from {
+    opacity: 0;
+    transform: translate3d(32px, 0, 0) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-drawer-in {
+  animation: drawerSlideIn 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-backdrop-in {
+  animation: backdropFadeIn 0.25s ease-out both;
+}
+
+.animate-drop-in {
+  animation: dropSlideDown 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-toast-in {
+  animation: toastSlideIn 0.34s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* Pulsing scroll cue line */
+@keyframes scrollCueDrop {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(115%);
+    opacity: 0;
+  }
+}
+
+.animate-scroll-cue {
+  animation: scrollCueDrop 1.8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+/* Shimmer pulse on brand highlight pills / badges */
+@keyframes subtlePulseGlow {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(255, 189, 36, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 28px 2px rgba(255, 189, 36, 0.55);
+  }
+}
+
+.animate-pulse-glow {
+  animation: subtlePulseGlow 3.2s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -352,9 +513,12 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-  .reveal-base {
+  .reveal-base,
+  .word-reveal-item,
+  .clip-reveal {
     opacity: 1 !important;
     transform: none !important;
+    clip-path: none !important;
   }
 }
 

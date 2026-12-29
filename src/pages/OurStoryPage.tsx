@@ -3,7 +3,7 @@ import { Award, Flame, HeartHandshake, ShieldCheck, ArrowRight } from 'lucide-re
 import { useApp } from '../context/AppContext';
 import { IMAGES } from '../data/seed';
 import { PageBanner, SmartImage } from '../components/BrandUI';
-import { Reveal } from '../components/MotionUI';
+import { ClipReveal, Reveal, SpinningStampBadge, TiltSurface } from '../components/MotionUI';
 
 const TIMELINE = [
   {
@@ -30,11 +30,11 @@ const TIMELINE = [
 
 const GALLERY = [
   { src: IMAGES.outletInterior, label: 'Flagship Open Kitchen' },
-  { src: IMAGES.heroBurger, label: 'The Bros Triple Smash' },
-  { src: IMAGES.loadedFriesCombo, label: 'Golden Melt Feast' },
-  { src: IMAGES.crispyChicken, label: 'Crispy Buttermilk Crunch' },
-  { src: IMAGES.dessertShakeBrownie, label: 'Late-Night Sweet Spot' },
-  { src: IMAGES.classicBurger, label: 'Classic Double Cheeseburger' },
+  { src: IMAGES.mushroomSwiss, label: 'Mushroom Swiss Truffle' },
+  { src: IMAGES.crispyWrap, label: 'Griddle-Pressed Chicken Wrap' },
+  { src: IMAGES.sidesTendersRings, label: 'Tenders & Golden Rings' },
+  { src: IMAGES.shakeBrownie, label: 'Fudge Brownie Thick Shake' },
+  { src: IMAGES.dessertBrownie, label: 'Warm Skillet Brownie' },
 ];
 
 export const OurStoryPage: React.FC = () => {
@@ -74,15 +74,21 @@ export const OurStoryPage: React.FC = () => {
               <ArrowRight className="w-4 h-4" />
             </button>
           </Reveal>
-          <Reveal direction="right" delay={120} className="lg:col-span-6">
-            <div className="rounded-2xl overflow-hidden aspect-[4/3] bg-[#080808] shadow-xl">
-              <SmartImage
-                src={IMAGES.heroBurger}
-                alt="Freshly smashed triple burger"
-                className="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
-              />
+          <div className="lg:col-span-6 relative">
+            <ClipReveal origin="right" delay={100} className="rounded-2xl shadow-xl">
+              <div className="rounded-2xl overflow-hidden aspect-[4/3] bg-[#080808]">
+                <SmartImage
+                  src={IMAGES.heroBurger}
+                  alt="Freshly smashed triple burger"
+                  imagePosition="70% 50%"
+                  className="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
+                />
+              </div>
+            </ClipReveal>
+            <div className="hidden sm:block absolute -bottom-6 -left-5 z-10">
+              <SpinningStampBadge dark={false} label="100% PRIME CHUCK · SMASHED HOT · " />
             </div>
-          </Reveal>
+          </div>
         </div>
       </section>
 
@@ -126,19 +132,21 @@ export const OurStoryPage: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {TIMELINE.map((item) => (
-            <div
-              key={item.year}
-              className="bg-white rounded-xl border border-[#E7E5DF] p-6 space-y-3"
-            >
-              <span className="font-display text-4xl font-bold text-[#FFBD24] tabular-nums block">
-                {item.year}
-              </span>
-              <h3 className="font-display text-xl font-bold uppercase text-[#080808]">
-                {item.title}
-              </h3>
-              <p className="text-sm text-[#5C5A55] leading-relaxed">{item.desc}</p>
-            </div>
+          {TIMELINE.map((item, idx) => (
+            <Reveal key={item.year} delay={idx * 70} className="h-full">
+              <TiltSurface
+                intensity={3}
+                className="h-full bg-white rounded-xl border border-[#E7E5DF] p-6 space-y-3 shadow-sm hover:shadow-lg"
+              >
+                <span className="font-display text-4xl font-bold text-[#FFBD24] tabular-nums block">
+                  {item.year}
+                </span>
+                <h3 className="font-display text-xl font-bold uppercase text-[#080808]">
+                  {item.title}
+                </h3>
+                <p className="text-sm text-[#5C5A55] leading-relaxed">{item.desc}</p>
+              </TiltSurface>
+            </Reveal>
           ))}
         </div>
       </section>
@@ -185,8 +193,8 @@ export const OurStoryPage: React.FC = () => {
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {GALLERY.map((item, idx) => (
-            <Reveal key={item.label} delay={idx * 65} direction="scale">
-              <div className="group relative rounded-xl overflow-hidden aspect-[4/3] bg-[#080808] shadow-md">
+            <ClipReveal key={item.label} delay={idx * 65} origin="bottom" className="rounded-xl shadow-md">
+              <div className="group relative rounded-xl overflow-hidden aspect-[4/3] bg-[#080808]">
                 <SmartImage
                   src={item.src}
                   alt={item.label}
@@ -198,7 +206,7 @@ export const OurStoryPage: React.FC = () => {
                   </span>
                 </div>
               </div>
-            </Reveal>
+            </ClipReveal>
           ))}
         </div>
       </section>

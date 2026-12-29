@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { Product } from '../types';
 import { useApp } from '../context/AppContext';
-import { TiltSurface } from './MotionUI';
+import { FloatingEmbers, SplitHeading, TiltSurface } from './MotionUI';
 
 export const BurgerBrosLogo: React.FC<{
   inverted?: boolean;
@@ -310,17 +310,14 @@ export const PageBanner: React.FC<{
           src={image}
           alt={title}
           eager
-          className="w-full h-full object-cover object-center brightness-105 contrast-105 animate-ken-burns"
+          className="w-full h-full object-cover object-center brightness-105 contrast-105"
         />
-        {/* Balanced left-only gradient so the photo remains crystal clear & bright */}
+        {/* Clean left-only scrim so the banner photo stays bright and crystal clear */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[#080808]/88 via-[#080808]/45 to-transparent"
+          className="absolute inset-0 bg-gradient-to-r from-[#080808]/80 via-[#080808]/32 to-transparent"
         />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-[#080808]/45 via-transparent to-[#080808]/20"
-        />
+        <FloatingEmbers />
       </div>
       <div className="relative max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
         {breadcrumb && (
@@ -346,14 +343,14 @@ export const PageBanner: React.FC<{
             ))}
           </nav>
         )}
-        <div className="overflow-hidden">
-          <h1
-            className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold uppercase tracking-wide text-white leading-[1.02] max-w-3xl text-balance animate-mask-reveal drop-shadow-[0_2px_12px_rgba(0,0,0,0.45)]"
-            style={{ animationDelay: '60ms' }}
-          >
-            {title}
-          </h1>
-        </div>
+        <SplitHeading
+          text={title}
+          as="h1"
+          immediate
+          baseDelay={60}
+          wordStep={55}
+          className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold uppercase tracking-wide text-white leading-[1.02] max-w-3xl text-balance drop-shadow-[0_2px_12px_rgba(0,0,0,0.45)]"
+        />
         <p
           className="mt-4 text-base sm:text-lg text-white/95 max-w-xl leading-relaxed animate-hero-up drop-shadow-[0_1px_8px_rgba(0,0,0,0.6)]"
           style={{ animationDelay: '160ms' }}

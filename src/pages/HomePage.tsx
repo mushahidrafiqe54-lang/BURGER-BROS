@@ -17,10 +17,15 @@ import {
   StarRating,
 } from '../components/BrandUI';
 import {
+  ClipReveal,
   CountUp,
+  FloatingEmbers,
   KineticMarqueeBand,
   MagneticButton,
+  ParallaxFrame,
   Reveal,
+  SpinningStampBadge,
+  SplitHeading,
   SpotlightSection,
 } from '../components/MotionUI';
 
@@ -36,24 +41,30 @@ export const HomePage: React.FC = () => {
       {/* HERO SECTION */}
       <SpotlightSection className="bg-[#080808]">
         <div className="absolute inset-0 overflow-hidden">
-          <SmartImage
-            src={IMAGES.heroBurger}
-            alt="Signature triple smash cheeseburger on matte black slate"
-            eager
-            className="w-full h-full object-cover object-right brightness-105 contrast-105 animate-ken-burns"
-          />
+          <ParallaxFrame speed={14} className="w-full h-full">
+            <SmartImage
+              src={IMAGES.heroBurger}
+              alt="Signature triple smash cheeseburger on matte black slate"
+              eager
+              className="w-full h-full object-cover object-[78%_center] brightness-105 contrast-105"
+            />
+          </ParallaxFrame>
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-r from-[#080808]/92 via-[#080808]/50 to-transparent"
+            className="absolute inset-0 bg-gradient-to-r from-[#080808]/85 via-[#080808]/35 to-transparent"
           />
           {/* Subtle drifting golden ambient glow orb */}
           <div
             aria-hidden="true"
             className="animate-orb-drift pointer-events-none absolute -top-24 left-1/4 w-[420px] h-[420px] rounded-full bg-[#FFBD24]/12 blur-[110px]"
           />
+          <FloatingEmbers />
         </div>
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28 lg:py-32">
+          <div className="hidden lg:block absolute top-14 right-8 z-10 animate-hero-up" style={{ animationDelay: '380ms' }}>
+            <SpinningStampBadge />
+          </div>
           <div className="max-w-2xl">
             <p
               className="text-xs sm:text-sm font-bold uppercase tracking-[0.22em] text-[#FFBD24] mb-4 animate-hero-up"
@@ -61,14 +72,14 @@ export const HomePage: React.FC = () => {
             >
               Craft Smash Kitchen · Est. 2019
             </p>
-            <div className="overflow-hidden">
-              <h1
-                className="font-display text-5xl sm:text-6xl lg:text-7xl font-bold uppercase tracking-tight text-white leading-[0.98] text-balance animate-mask-reveal drop-shadow-[0_2px_14px_rgba(0,0,0,0.45)]"
-                style={{ animationDelay: '100ms' }}
-              >
-                {settings.heroHeading}
-              </h1>
-            </div>
+            <SplitHeading
+              text={settings.heroHeading}
+              as="h1"
+              immediate
+              baseDelay={90}
+              wordStep={55}
+              className="font-display text-5xl sm:text-6xl lg:text-7xl font-bold uppercase tracking-tight text-white leading-[0.98] text-balance drop-shadow-[0_2px_14px_rgba(0,0,0,0.45)]"
+            />
             <p
               className="mt-6 text-base sm:text-lg text-white/90 leading-relaxed max-w-xl animate-hero-up"
               style={{ animationDelay: '220ms' }}
@@ -119,6 +130,18 @@ export const HomePage: React.FC = () => {
             </div>
           </div>
         </div>
+        {/* Animated scroll-down cue line */}
+        <div
+          aria-hidden="true"
+          className="hidden sm:flex flex-col items-center gap-2 absolute bottom-5 left-1/2 -translate-x-1/2 pointer-events-none"
+        >
+          <span className="text-[10px] font-bold uppercase tracking-[0.26em] text-white/60">
+            Scroll
+          </span>
+          <span className="w-[1px] h-7 bg-white/25 overflow-hidden relative">
+            <span className="animate-scroll-cue block w-full h-1/2 bg-[#FFBD24]" />
+          </span>
+        </div>
       </SpotlightSection>
 
       {/* FOOD CATEGORIES */}
@@ -128,9 +151,11 @@ export const HomePage: React.FC = () => {
             <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#5C5A55] mb-2">
               Browse Cravings
             </p>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold uppercase text-[#080808]">
-              Food Categories
-            </h2>
+            <SplitHeading
+              text="Food Categories"
+              as="h2"
+              className="font-display text-3xl sm:text-4xl font-bold uppercase text-[#080808]"
+            />
           </div>
           <button
             type="button"
@@ -175,9 +200,11 @@ export const HomePage: React.FC = () => {
             <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#5C5A55] mb-2">
               Fan Favorites
             </p>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold uppercase text-[#080808]">
-              Bestselling Products
-            </h2>
+            <SplitHeading
+              text="Bestselling Products"
+              as="h2"
+              className="font-display text-3xl sm:text-4xl font-bold uppercase text-[#080808]"
+            />
           </div>
           <button
             type="button"
@@ -205,7 +232,7 @@ export const HomePage: React.FC = () => {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
         <div className="grid lg:grid-cols-2 gap-6 items-stretch">
           {/* Combo Promo Banner */}
-          <Reveal direction="left" className="h-full">
+          <ClipReveal origin="left" className="h-full rounded-2xl">
             <div className="group relative rounded-2xl overflow-hidden bg-[#080808] min-h-[380px] h-full flex items-end p-8 sm:p-10">
               <div className="absolute inset-0 overflow-hidden">
                 <SmartImage
@@ -235,10 +262,10 @@ export const HomePage: React.FC = () => {
                 </button>
               </div>
             </div>
-          </Reveal>
+          </ClipReveal>
 
           {/* Desserts Promo Banner */}
-          <Reveal direction="right" delay={100} className="h-full">
+          <ClipReveal origin="right" delay={120} className="h-full rounded-2xl">
             <div className="group relative rounded-2xl overflow-hidden bg-[#080808] min-h-[380px] h-full flex items-end p-8 sm:p-10">
               <div className="absolute inset-0 overflow-hidden">
                 <SmartImage
@@ -268,7 +295,7 @@ export const HomePage: React.FC = () => {
                 </button>
               </div>
             </div>
-          </Reveal>
+          </ClipReveal>
         </div>
       </section>
 
@@ -320,15 +347,22 @@ export const HomePage: React.FC = () => {
       {/* OUR STORY SECTION */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
         <div className="grid lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-          <Reveal direction="left" className="lg:col-span-6">
-            <div className="group relative rounded-2xl overflow-hidden aspect-[4/3] bg-[#080808] shadow-xl">
-              <SmartImage
-                src={IMAGES.outletInterior}
-                alt="Burger Bros flagship restaurant interior with open kitchen grill"
-                className="w-full h-full object-cover brightness-105 transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
-              />
+          <div className="lg:col-span-6 relative">
+            <ClipReveal origin="left" className="rounded-2xl shadow-xl">
+              <div className="group relative rounded-2xl overflow-hidden aspect-[4/3] bg-[#080808]">
+                <ParallaxFrame speed={18} className="w-full h-full">
+                  <SmartImage
+                    src={IMAGES.outletInterior}
+                    alt="Burger Bros flagship restaurant interior with open kitchen grill"
+                    className="w-full h-full object-cover brightness-105 transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
+                  />
+                </ParallaxFrame>
+              </div>
+            </ClipReveal>
+            <div className="hidden sm:block absolute -bottom-6 -right-5 z-10">
+              <SpinningStampBadge dark={false} label="FRESHLY SMASHED · EST. 2019 · NYC · " />
             </div>
-          </Reveal>
+          </div>
           <Reveal direction="right" delay={100} className="lg:col-span-6 space-y-5">
             <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#5C5A55]">
               Our Story
@@ -383,9 +417,11 @@ export const HomePage: React.FC = () => {
             <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#5C5A55] mb-2">
               Guest Love
             </p>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold uppercase text-[#080808]">
-              What Burger Lovers Say
-            </h2>
+            <SplitHeading
+              text="What Burger Lovers Say"
+              as="h2"
+              className="font-display text-3xl sm:text-4xl font-bold uppercase text-[#080808]"
+            />
           </Reveal>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

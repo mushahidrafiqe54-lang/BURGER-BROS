@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, Calendar, Clock, User } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { IMAGES } from '../data/seed';
 import { PageBanner, SmartImage } from '../components/BrandUI';
-import { Reveal } from '../components/MotionUI';
+import { ClipReveal, Reveal } from '../components/MotionUI';
 
 const BLOG_CATS = ['All', 'Food News', 'Recipes', 'Restaurant Updates', 'Behind the Grill'];
 
@@ -36,13 +36,14 @@ export const BlogPage: React.FC = () => {
             onClick={() => navigate(`/blog/${featured.slug}`)}
             className="group bg-white rounded-2xl border border-[#E7E5DF] overflow-hidden grid lg:grid-cols-12 items-stretch cursor-pointer transition-all hover:shadow-[0_12px_32px_rgba(8,8,8,0.08)]"
           >
-            <div className="lg:col-span-7 bg-[#080808] min-h-[280px] overflow-hidden">
+            <ClipReveal origin="left" className="lg:col-span-7 bg-[#080808] min-h-[280px] h-full overflow-hidden">
               <SmartImage
                 src={featured.image}
                 alt={featured.title}
-                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                imagePosition={featured.image.includes('hero_smash_burger') ? '70% 50%' : undefined}
+                className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
               />
-            </div>
+            </ClipReveal>
             <div className="lg:col-span-5 p-8 sm:p-10 flex flex-col justify-center">
               <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#B37E00] mb-3">
                 Featured · {featured.category}

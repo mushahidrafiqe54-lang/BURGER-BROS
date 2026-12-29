@@ -57,7 +57,10 @@ export const MenuPage: React.FC = () => {
       </div>
 
       {/* Menu Sections */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-16">
+      <div
+        key={activeTab}
+        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-16 animate-page-enter"
+      >
         {visibleCategories.map((cat) => {
           const items = products.filter((p) => p.category === cat.name);
           if (items.length === 0) return null;
