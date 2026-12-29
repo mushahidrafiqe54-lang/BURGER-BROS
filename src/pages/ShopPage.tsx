@@ -32,7 +32,7 @@ export const ShopPage: React.FC = () => {
     setShopPresetCategory,
     globalSearchQuery,
     setGlobalSearchQuery,
-    settings,
+    formatPrice,
   } = useApp();
 
   const catalogMaxPrice = useMemo(
@@ -181,8 +181,7 @@ export const ShopPage: React.FC = () => {
             Max Price
           </h3>
           <span className="text-sm font-extrabold text-[#080808] tabular-nums">
-            {settings.currency}
-            {maxPrice.toFixed(0)}
+            {formatPrice(maxPrice, { showZeroDecimals: false })}
           </span>
         </div>
         <input
@@ -198,9 +197,9 @@ export const ShopPage: React.FC = () => {
           className="w-full accent-[#080808] cursor-pointer"
         />
         <div className="flex justify-between text-xs text-[#5C5A55] mt-1 tabular-nums">
-          <span>{settings.currency}5</span>
-          <span>{settings.currency}{Math.round(catalogMaxPrice / 2)}</span>
-          <span>{settings.currency}{catalogMaxPrice}+</span>
+          <span>{formatPrice(5, { showZeroDecimals: false })}</span>
+          <span>{formatPrice(Math.round(catalogMaxPrice / 2), { showZeroDecimals: false })}</span>
+          <span>{formatPrice(catalogMaxPrice, { showZeroDecimals: false })}+</span>
         </div>
       </div>
 
@@ -235,10 +234,10 @@ export const ShopPage: React.FC = () => {
   return (
     <div className="bg-[#F8F7F4]">
       <PageBanner
-        title="OUR SHOP"
-        subtitle="Freshly smashed beef, extra-crispy chicken, loaded fries, wraps, and thick shakes. Filter by craving and build your feast."
+        title="ORDER ONLINE"
+        subtitle="Double-smashed dry-aged beef burgers, loaded fries, crispy wraps, thick shakes, and warm desserts. Filter by craving and build your feast."
         breadcrumb={[{ label: 'Home', path: '/' }, { label: 'Shop' }]}
-        image={IMAGES.loadedFriesCombo}
+        image={IMAGES.heroBurger}
       />
 
       {/* Quick Category Icon Strip */}
@@ -348,11 +347,82 @@ export const ShopPage: React.FC = () => {
               </div>
             </div>
 
+            {/* Active Filters Summary */}
+            {(selectedCategory !== 'All' ||
+              selectedFlavour !== 'All' ||
+              maxPrice < catalogMaxPrice ||
+              localSearch.trim() !== '') && (
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                <span className="font-semibold text-[#5C5A55] mr-1">Active:</span>
+                {selectedCategory !== 'All' && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedCategory('All');
+                      setShopPresetCategory('All');
+                      setCurrentPage(1);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#080808] text-white font-semibold cursor-pointer hover:bg-[#1F1F1F]"
+                  >
+                    {selectedCategory}
+                    <X className="w-3 h-3" />
+                  </button>
+                )}
+                {selectedFlavour !== 'All' && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedFlavour('All');
+                      setCurrentPage(1);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#FFBD24] text-[#080808] font-semibold cursor-pointer"
+                  >
+                    {selectedFlavour}
+                    <X className="w-3 h-3" />
+                  </button>
+                )}
+                {maxPrice < catalogMaxPrice && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMaxPrice(catalogMaxPrice);
+                      setCurrentPage(1);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#EAE7E0] text-[#080808] font-semibold tabular-nums cursor-pointer"
+                  >
+                    Under {formatPrice(maxPrice, { showZeroDecimals: false })}
+                    <X className="w-3 h-3" />
+                  </button>
+                )}
+                {localSearch.trim() !== '' && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setLocalSearch('');
+                      setGlobalSearchQuery('');
+                      setCurrentPage(1);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#EAE7E0] text-[#080808] font-semibold cursor-pointer"
+                  >
+                    “{localSearch.trim()}”
+                    <X className="w-3 h-3" />
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="ml-1 font-bold text-[#5C5A55] hover:text-[#080808] underline underline-offset-2 cursor-pointer"
+                >
+                  Clear all
+                </button>
+              </div>
+            )}
+
             {/* Product Grid */}
             {paginated.length === 0 ? (
               <div className="bg-white rounded-xl border border-[#E7E5DF] p-14 text-center">
                 <h3 className="font-display text-2xl font-bold uppercase text-[#080808] mb-2">
-                  No Matching Dishes
+                  No Matching Menu Items
                 </h3>
                 <p className="text-sm text-[#5C5A55] mb-6">
                   Try widening your price range or clearing a flavour filter.

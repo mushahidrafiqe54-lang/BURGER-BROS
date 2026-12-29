@@ -6,7 +6,7 @@ import { PageBanner } from '../components/BrandUI';
 import { Reveal } from '../components/MotionUI';
 
 export const CateringPage: React.FC = () => {
-  const { cateringPackages, submitCateringInquiry, settings } = useApp();
+  const { cateringPackages, submitCateringInquiry, formatPrice } = useApp();
 
   const [form, setForm] = useState({
     name: '',
@@ -54,9 +54,9 @@ export const CateringPage: React.FC = () => {
     <div className="bg-[#F8F7F4]">
       <PageBanner
         title="EVENT CATERING"
-        subtitle="From office lunch drops to backyard birthday bashes and live midnight wedding smash stations—we bring the grill to you."
+        subtitle="From office lunch drops and house parties to late-night wedding smash sliders—we bring the sizzling grill directly to you."
         breadcrumb={[{ label: 'Home', path: '/' }, { label: 'Catering' }]}
-        image={IMAGES.loadedFriesCombo}
+        image={IMAGES.comboMegaFeast}
       />
 
       {/* Catering Services */}
@@ -66,17 +66,17 @@ export const CateringPage: React.FC = () => {
             {
               icon: PartyPopper,
               title: 'Party Packages',
-              desc: 'Game nights, birthdays, and house hangs stocked with double smash burgers, loaded fry trays, and cold sodas.',
+              desc: 'Birthdays, rooftop hangs, and game nights stacked with double smash boxes, loaded fries trays, wings, and thick shakes.',
             },
             {
               icon: Briefcase,
               title: 'Corporate Events',
-              desc: 'Punctual, individually boxed craft burger lunches tailored for team meetings, product launches, and client offsites.',
+              desc: 'Punctual, labeled gourmet burgers, crispy wraps, and dipping platters built for team lunches, pitches, and offsites.',
             },
             {
               icon: Heart,
               title: 'Wedding Catering',
-              desc: 'Unforgettable late-night live flat-top station with uniformed grill chefs serving hot sliders straight to the dance floor.',
+              desc: 'An unforgettable midnight surprise with fresh-off-the-grill smash sliders, garlic fries cones, and mini custard shakes.',
             },
           ].map((svc, idx) => {
             const Icon = svc.icon;
@@ -127,12 +127,11 @@ export const CateringPage: React.FC = () => {
                 </p>
                 <h3 className="font-display text-2xl font-bold uppercase mb-2">{pkg.name}</h3>
                 <p
-                  className={`font-display text-4xl font-bold tabular-nums mb-3 ${
+                  className={`font-display text-4xl font-bold tabular-nums mb-3 whitespace-nowrap ${
                     pkg.featured ? 'text-[#FFBD24]' : 'text-[#080808]'
                   }`}
                 >
-                  {settings.currency}
-                  {pkg.price}
+                  {formatPrice(pkg.price, { showZeroDecimals: false })}
                 </p>
                 <p
                   className={`text-sm leading-relaxed mb-5 ${

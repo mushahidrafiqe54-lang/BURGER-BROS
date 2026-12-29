@@ -23,12 +23,15 @@ import { BurgerBrosLogo, SmartImage } from './BrandUI';
 import { CustomCursor, ScrollProgressBar, ScrollToTopButton } from './MotionUI';
 
 const NAV_ITEMS = [
-  { label: 'Home', path: '/' },
   { label: 'Shop', path: '/shop' },
   { label: 'Menu', path: '/menu' },
   { label: 'Our Story', path: '/our-story' },
   { label: 'Outlets', path: '/outlets' },
   { label: 'Catering', path: '/catering' },
+];
+
+const MOBILE_EXTRA_ITEMS = [
+  { label: 'Home', path: '/' },
   { label: 'Blog', path: '/blog' },
   { label: 'Contact', path: '/contact' },
 ];
@@ -38,6 +41,9 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
     route,
     navigate,
     settings,
+    currencyCode,
+    setCurrencyCode,
+    formatPrice,
     cart,
     cartCount,
     cartSubtotal,
@@ -56,6 +62,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [bannerVisible, setBannerVisible] = useState(true);
   const [searchInput, setSearchInput] = useState('');
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [newsletterStatus, setNewsletterStatus] = useState<{
@@ -149,23 +156,35 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F8F7F4] text-[#080808]">
-      {/* Animated Announcement Marquee Bar */}
-      <div className="marquee-wrapper bg-[#FFBD24] text-[#080808] text-[11px] sm:text-xs font-bold tracking-wider uppercase overflow-hidden">
-        <div className="marquee-track h-9 items-center">
-          {[0, 1, 2, 3].map((i) => (
-            <span key={i} className="inline-flex items-center shrink-0 px-8 whitespace-nowrap">
-              {settings.announcementText}
-              <span aria-hidden="true" className="ml-8 text-[#080808]/40">
-                ◆
+      {/* Slim Dismissible Announcement Marquee Bar */}
+      {bannerVisible && (
+        <div className="relative marquee-wrapper bg-[#FFBD24] text-[#080808] text-[11px] font-bold tracking-[0.14em] uppercase overflow-hidden pr-9">
+          <div className="marquee-track h-8 items-center">
+            {[0, 1, 2, 3].map((i) => (
+              <span key={i} className="inline-flex items-center shrink-0 px-8 whitespace-nowrap">
+                {settings.announcementText.includes('$25')
+                  ? settings.announcementText.replace('$25', formatPrice(settings.freeDeliveryThreshold, { showZeroDecimals: false }))
+                  : settings.announcementText}
+                <span aria-hidden="true" className="ml-8 text-[#080808]/35">
+                  ·
+                </span>
               </span>
-            </span>
-          ))}
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={() => setBannerVisible(false)}
+            aria-label="Dismiss announcement"
+            className="absolute right-0 top-0 bottom-0 w-9 bg-[#FFBD24] hover:bg-[#E5A617] flex items-center justify-center transition-colors cursor-pointer"
+          >
+            <X className="w-3.5 h-3.5 text-[#080808]" />
+          </button>
         </div>
-      </div>
+      )}
 
-      {/* Main Sticky Header */}
-      <header className="sticky top-0 z-40 bg-[#080808]/98 backdrop-blur-sm border-b border-white/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between gap-4">
+      {/* Main Sticky Header — Clean 3-Zone Contract */}
+      <header className="sticky top-0 z-40 bg-[#080808]/95 backdrop-blur-md border-b border-white/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[68px] flex items-center justify-between gap-6 lg:gap-8">
           {/* Brand Logo */}
           <button
             type="button"
@@ -177,13 +196,13 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
           </button>
 
           {/* Desktop Navigation */}
-          <nav className="hidden lg:flex items-center gap-6" aria-label="Main navigation">
+          <nav className="hidden lg:flex items-center gap-8" aria-label="Main navigation">
             {NAV_ITEMS.map((item) => (
               <button
                 key={item.path}
                 type="button"
                 onClick={() => navigate(item.path)}
-                className={`nav-glide text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer pb-0.5 transition-colors ${
+                className={`nav-glide text-[13px] font-semibold tracking-wide whitespace-nowrap shrink-0 cursor-pointer pb-0.5 transition-colors ${
                   activeNav(item.path)
                     ? 'is-active text-[#FFBD24]'
                     : 'text-white/85 hover:text-[#FFBD24]'
@@ -195,7 +214,33 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
           </nav>
 
           {/* Actions */}
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+            {/* Currency Switcher: USD ($) / PKR (Rs.) */}
+            <div
+              role="group"
+              aria-label="Select currency"
+              className="hidden sm:inline-flex items-center p-0.5 rounded-lg bg-white/10 border border-white/15 shrink-0"
+            >
+              {(['USD', 'PKR'] as const).map((code) => {
+                const active = currencyCode === code;
+                return (
+                  <button
+                    key={code}
+                    type="button"
+                    onClick={() => setCurrencyCode(code)}
+                    aria-pressed={active}
+                    className={`px-2.5 h-8 rounded-md text-[11px] font-extrabold uppercase tracking-wider whitespace-nowrap transition-colors cursor-pointer ${
+                      active
+                        ? 'bg-[#FFBD24] text-[#080808]'
+                        : 'text-white/75 hover:text-white'
+                    }`}
+                  >
+                    {code === 'USD' ? '$ USD' : 'Rs PKR'}
+                  </button>
+                );
+              })}
+            </div>
+
             <button
               type="button"
               onClick={() => setSearchOpen((v) => !v)}
@@ -319,9 +364,8 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                         <p className="text-sm font-semibold text-white truncate">{item.name}</p>
                         <p className="text-xs text-white/60">{item.category}</p>
                       </div>
-                      <span className="text-sm font-bold text-[#FFBD24] tabular-nums">
-                        {settings.currency}
-                        {item.price.toFixed(2)}
+                      <span className="text-sm font-bold text-[#FFBD24] tabular-nums whitespace-nowrap shrink-0">
+                        {formatPrice(item.price)}
                       </span>
                     </button>
                   ))}
@@ -335,7 +379,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
         {mobileOpen && (
           <div className="lg:hidden bg-[#080808] border-t border-white/10 px-4 py-4 animate-drop-in">
             <nav className="flex flex-col space-y-1">
-              {NAV_ITEMS.map((item) => (
+              {[MOBILE_EXTRA_ITEMS[0], ...NAV_ITEMS, ...MOBILE_EXTRA_ITEMS.slice(1)].map((item) => (
                 <button
                   key={item.path}
                   type="button"
@@ -352,27 +396,53 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                   {item.label}
                 </button>
               ))}
-              <div className="pt-3 mt-2 border-t border-white/10 grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    navigate(currentUser ? '/account' : '/auth');
-                    setMobileOpen(false);
-                  }}
-                  className="px-3 py-3 rounded-lg bg-white/10 text-white text-xs font-bold uppercase tracking-wider cursor-pointer"
+              <div className="pt-3 mt-2 border-t border-white/10 space-y-2">
+                <div
+                  role="group"
+                  aria-label="Select currency"
+                  className="grid grid-cols-2 gap-1 p-1 rounded-lg bg-white/10 border border-white/15"
                 >
-                  {currentUser ? 'My Account' : 'Sign In'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    navigate('/admin');
-                    setMobileOpen(false);
-                  }}
-                  className="px-3 py-3 rounded-lg border border-[#FFBD24]/50 text-[#FFBD24] text-xs font-bold uppercase tracking-wider cursor-pointer"
-                >
-                  Admin Panel
-                </button>
+                  {(['USD', 'PKR'] as const).map((code) => {
+                    const active = currencyCode === code;
+                    return (
+                      <button
+                        key={code}
+                        type="button"
+                        onClick={() => setCurrencyCode(code)}
+                        aria-pressed={active}
+                        className={`py-2 rounded-md text-xs font-extrabold uppercase tracking-wider cursor-pointer transition-colors ${
+                          active
+                            ? 'bg-[#FFBD24] text-[#080808]'
+                            : 'text-white/80 hover:text-white'
+                        }`}
+                      >
+                        {code === 'USD' ? '$ USD' : 'Rs. PKR'}
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigate(currentUser ? '/account' : '/auth');
+                      setMobileOpen(false);
+                    }}
+                    className="px-3 py-3 rounded-lg bg-white/10 text-white text-xs font-bold uppercase tracking-wider cursor-pointer"
+                  >
+                    {currentUser ? 'My Account' : 'Sign In'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigate('/admin');
+                      setMobileOpen(false);
+                    }}
+                    className="px-3 py-3 rounded-lg border border-[#FFBD24]/50 text-[#FFBD24] text-xs font-bold uppercase tracking-wider cursor-pointer"
+                  >
+                    Admin Panel
+                  </button>
+                </div>
               </div>
             </nav>
           </div>
@@ -428,7 +498,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                 </p>
               )}
               <p className="mt-2.5 text-xs text-[#080808]/70">
-                Use code <strong className="font-extrabold">BROS10</strong> at checkout on orders over {settings.currency}20.
+                Use code <strong className="font-extrabold">BROS10</strong> at checkout on orders over {formatPrice(20, { showZeroDecimals: false })}.
               </p>
             </div>
           </div>
@@ -679,9 +749,8 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                               <Plus className="w-3 h-3" />
                             </button>
                           </div>
-                          <span className="text-sm font-extrabold text-[#080808] tabular-nums">
-                            {settings.currency}
-                            {(item.unitPrice * item.quantity).toFixed(2)}
+                          <span className="text-sm font-extrabold text-[#080808] tabular-nums whitespace-nowrap">
+                            {formatPrice(item.unitPrice * item.quantity)}
                           </span>
                         </div>
                       </div>
@@ -693,15 +762,29 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-[#5C5A55] font-medium">Subtotal</span>
                     <span className="font-extrabold text-lg text-[#080808] tabular-nums">
-                      {settings.currency}
-                      {cartSubtotal.toFixed(2)}
+                      {formatPrice(cartSubtotal)}
                     </span>
                   </div>
-                  <p className="text-xs text-[#5C5A55]">
-                    {cartSubtotal >= settings.freeDeliveryThreshold
-                      ? 'You unlocked free delivery!'
-                      : `Add ${settings.currency}${(settings.freeDeliveryThreshold - cartSubtotal).toFixed(2)} more for free delivery.`}
-                  </p>
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between text-xs font-medium">
+                      <span className={cartSubtotal >= settings.freeDeliveryThreshold ? 'text-emerald-700 font-semibold' : 'text-[#5C5A55]'}>
+                        {cartSubtotal >= settings.freeDeliveryThreshold
+                          ? 'Free delivery unlocked on this order'
+                          : `Add ${formatPrice(settings.freeDeliveryThreshold - cartSubtotal)} more for free delivery`}
+                      </span>
+                      <span className="tabular-nums text-[#5C5A55]">
+                        {Math.min(100, Math.round((cartSubtotal / Math.max(1, settings.freeDeliveryThreshold)) * 100))}%
+                      </span>
+                    </div>
+                    <div className="h-1.5 w-full rounded-full bg-[#E7E5DF] overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-[#FFBD24] transition-all duration-500 ease-out"
+                        style={{
+                          width: `${Math.min(100, (cartSubtotal / Math.max(1, settings.freeDeliveryThreshold)) * 100)}%`,
+                        }}
+                      />
+                    </div>
+                  </div>
                   <div className="grid grid-cols-2 gap-2.5">
                     <button
                       type="button"

@@ -38,6 +38,16 @@
   .tabular-nums {
     font-variant-numeric: tabular-nums;
   }
+
+  ::selection {
+    background-color: #FFBD24;
+    color: #080808;
+  }
+
+  :focus-visible {
+    outline: 2px solid #FFBD24;
+    outline-offset: 2px;
+  }
 }
 
 /* =====================================================

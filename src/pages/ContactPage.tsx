@@ -43,7 +43,7 @@ export const ContactPage: React.FC = () => {
     <div className="bg-[#F8F7F4]">
       <PageBanner
         title="CONTACT US"
-        subtitle="Questions about an order, catering, partnerships, or just craving burger talk? Drop our team a line anytime."
+        subtitle="Questions about an order, catering feast, franchise inquiry, or just want to say hey? Drop us a note anytime."
         breadcrumb={[{ label: 'Home', path: '/' }, { label: 'Contact' }]}
         image={IMAGES.outletInterior}
       />
@@ -58,7 +58,7 @@ export const ContactPage: React.FC = () => {
                   Say Hello
                 </p>
                 <h2 className="font-display text-3xl font-bold uppercase text-white">
-                  Flagship Kitchen HQ
+                  SoHo Flagship HQ
                 </h2>
               </div>
 
@@ -103,7 +103,7 @@ export const ContactPage: React.FC = () => {
                   </div>
                   <div>
                     <p className="text-xs uppercase tracking-wider text-white/55 font-semibold">Hours</p>
-                    <p className="text-white/85">Mon–Thu: 11:00 AM – 11:30 PM</p>
+                    <p className="text-white/85">Mon–Thu: 11:00 AM – 12:00 AM</p>
                     <p className="text-white/85">Fri–Sun: 11:00 AM – 1:00 AM</p>
                   </div>
                 </div>
@@ -260,7 +260,7 @@ export const ContactPage: React.FC = () => {
           </div>
           <div className="w-full h-[360px] bg-[#E7E5DF]">
             <iframe
-              title="Burger Bros Flagship Location"
+              title="Burger Bros Flagship Kitchen Location"
               src="https://www.openstreetmap.org/export/embed.html?bbox=-74.006%2C40.718%2C-73.992%2C40.728&layer=mapnik&marker=40.7233%2C-73.999"
               className="w-full h-full border-0"
               loading="lazy"

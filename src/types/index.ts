@@ -187,6 +187,8 @@ export interface Coupon {
   description: string;
 }
 
+export type CurrencyCode = 'USD' | 'PKR';
+
 export interface WebsiteSettings {
   brandName: string;
   announcementText: string;
@@ -196,6 +198,7 @@ export interface WebsiteSettings {
   email: string;
   address: string;
   currency: string;
+  pkrRate?: number;
   deliveryFee: number;
   freeDeliveryThreshold: number;
   instagramUrl: string;

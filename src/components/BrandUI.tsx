@@ -151,7 +151,7 @@ export const ProductCard: React.FC<{
   product: Product;
   compact?: boolean;
 }> = ({ product, compact = false }) => {
-  const { navigate, addToCart, wishlist, toggleWishlist, settings } = useApp();
+  const { navigate, addToCart, wishlist, toggleWishlist, formatPrice } = useApp();
   const [justAdded, setJustAdded] = useState(false);
   const timerRef = useRef<number | null>(null);
   const isSaved = wishlist.includes(product.id);
@@ -172,16 +172,16 @@ export const ProductCard: React.FC<{
 
   return (
     <TiltSurface
-      intensity={4}
+      intensity={3}
       onClick={() => navigate(`/product/${product.slug}`)}
-      className="group bg-white rounded-xl border border-[#E7E5DF] overflow-hidden flex flex-col h-full cursor-pointer shadow-[0_2px_10px_rgba(8,8,8,0.04)] hover:shadow-[0_18px_36px_-10px_rgba(8,8,8,0.14)]"
+      className="group bg-white rounded-xl border border-[#E7E5DF]/90 overflow-hidden flex flex-col h-full cursor-pointer transition-shadow duration-300 hover:shadow-[0_16px_36px_-14px_rgba(8,8,8,0.16)]"
     >
-      <div className={`relative w-full ${compact ? 'aspect-[16/10]' : 'aspect-[4/3]'} bg-[#F8F7F4] overflow-hidden`}>
+      <div className={`relative w-full ${compact ? 'aspect-[16/10]' : 'aspect-[4/3]'} bg-[#141414] overflow-hidden`}>
         <SmartImage
           src={product.image}
           alt={product.name}
           imagePosition={product.imagePosition}
-          className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-108"
+          className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
         />
         <button
           type="button"
@@ -190,7 +190,7 @@ export const ProductCard: React.FC<{
             toggleWishlist(product.id);
           }}
           aria-label={isSaved ? `Remove ${product.name} from wishlist` : `Save ${product.name}`}
-          className={`absolute top-3 right-3 w-9 h-9 rounded-full flex items-center justify-center shadow-sm transition-all duration-200 hover:scale-110 cursor-pointer ${
+          className={`absolute top-3 right-3 w-9 h-9 rounded-full flex items-center justify-center shadow-md transition-all duration-200 hover:scale-105 cursor-pointer ${
             isSaved
               ? 'bg-[#FFBD24] text-[#080808]'
               : 'bg-white/95 text-[#080808] hover:bg-[#FFBD24]'
@@ -209,33 +209,31 @@ export const ProductCard: React.FC<{
       </div>
 
       <div className="p-5 flex flex-col flex-1">
-        <div className="flex items-center justify-between gap-2 text-xs text-[#5C5A55] mb-1.5">
-          <span className="font-medium uppercase tracking-wider truncate">
+        <div className="flex items-center justify-between gap-2 text-[11px] text-[#5C5A55] mb-2">
+          <span className="font-semibold uppercase tracking-[0.12em] truncate">
             {product.category}
-            <span aria-hidden="true" className="mx-1.5">·</span>
+            <span aria-hidden="true" className="mx-1.5 text-[#C9C5BC]">·</span>
             {product.flavour}
           </span>
           <StarRating rating={product.rating} count={product.reviewCount} />
         </div>
 
-        <h3 className="font-display text-xl font-bold uppercase tracking-wide text-[#080808] leading-snug mb-1.5 group-hover:text-[#B37E00] transition-colors">
+        <h3 className="font-display text-[19px] font-bold uppercase tracking-wide text-[#080808] leading-snug mb-1.5 group-hover:text-[#9E6F00] transition-colors">
           {product.name}
         </h3>
 
-        <p className="text-sm text-[#5C5A55] line-clamp-2 leading-relaxed mb-4 flex-1">
+        <p className="text-[13px] text-[#5C5A55] line-clamp-2 leading-relaxed mb-4 flex-1">
           {product.shortDescription}
         </p>
 
         <div className="pt-3 border-t border-[#F0EEE9] flex items-center justify-between gap-2 min-w-0">
           <div className="tabular-nums flex items-baseline gap-1.5 min-w-0 flex-wrap">
             <span className="text-lg font-extrabold text-[#080808]">
-              {settings.currency}
-              {product.price.toFixed(2)}
+              {formatPrice(product.price)}
             </span>
             {product.compareAtPrice && product.compareAtPrice > product.price && (
               <span className="text-xs text-[#5C5A55] line-through">
-                {settings.currency}
-                {product.compareAtPrice.toFixed(2)}
+                {formatPrice(product.compareAtPrice)}
               </span>
             )}
           </div>
@@ -273,8 +271,67 @@ export const PageBanner: React.FC<{
   subtitle: string;
   breadcrumb?: { label: string; path?: string }[];
   image: string;
-}> = ({ title, subtitle, breadcrumb, image }) => {
+  rightElement?: React.ReactNode;
+}> = ({ title, subtitle, breadcrumb, image, rightElement }) => {
   const { navigate } = useApp();
+
+  if (rightElement) {
+    return (
+      <section className="relative bg-[#080808] overflow-hidden border-b border-white/10">
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div
+            aria-hidden="true"
+            className="absolute right-[8%] top-1/2 -translate-y-1/2 w-[480px] h-[480px] rounded-full bg-[#FF7A00]/16 blur-[110px]"
+          />
+          <FloatingEmbers />
+        </div>
+        <div className="relative max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+          <div className="grid lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            <div className="lg:col-span-7">
+              {breadcrumb && (
+                <nav
+                  aria-label="Breadcrumb"
+                  className="flex items-center gap-2 text-xs font-semibold text-white/90 mb-4 animate-hero-up drop-shadow-sm"
+                >
+                  {breadcrumb.map((item, idx) => (
+                    <React.Fragment key={item.label}>
+                      {idx > 0 && <span aria-hidden="true" className="text-white/60">/</span>}
+                      {item.path ? (
+                        <button
+                          type="button"
+                          onClick={() => navigate(item.path!)}
+                          className="hover:text-[#FFBD24] transition-colors cursor-pointer"
+                        >
+                          {item.label}
+                        </button>
+                      ) : (
+                        <span className="text-[#FFBD24]">{item.label}</span>
+                      )}
+                    </React.Fragment>
+                  ))}
+                </nav>
+              )}
+              <SplitHeading
+                text={title}
+                as="h1"
+                immediate
+                baseDelay={60}
+                wordStep={55}
+                className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold uppercase tracking-wide text-white leading-[1.02] max-w-3xl text-balance drop-shadow-[0_2px_12px_rgba(0,0,0,0.45)]"
+              />
+              <p
+                className="mt-4 text-base sm:text-lg text-white/90 max-w-xl leading-relaxed animate-hero-up"
+                style={{ animationDelay: '160ms' }}
+              >
+                {subtitle}
+              </p>
+            </div>
+            <div className="lg:col-span-5">{rightElement}</div>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="relative bg-[#080808] overflow-hidden border-b border-white/10 min-h-[260px] sm:min-h-[300px] flex items-center">

@@ -59,7 +59,7 @@ export const AuthPage: React.FC = () => {
             <div className="absolute inset-0 overflow-hidden">
               <SmartImage
                 src={IMAGES.heroBurger}
-                alt="Burger Bros signature smash burger"
+                alt="Burger Bros signature Double Bros Smash burger"
                 eager
                 className="w-full h-full object-cover brightness-105 animate-ken-burns"
               />
@@ -70,10 +70,10 @@ export const AuthPage: React.FC = () => {
             </div>
             <div className="relative space-y-3">
               <h2 className="font-display text-4xl font-bold uppercase text-white leading-tight">
-                Faster Reorders. Saved Addresses. Exclusive Perks.
+                Faster Reorders. Saved Addresses. Exclusive Drops.
               </h2>
               <p className="text-sm text-white/75 leading-relaxed">
-                Track every sizzling order live, save your go-to burger combinations, and unlock member-only combos.
+                Track every hot smash order live, save your favorite sauces and combos, and unlock members-only feast deals.
               </p>
             </div>
           </div>

@@ -24,9 +24,9 @@ export const BlogPage: React.FC = () => {
     <div className="bg-[#F8F7F4]">
       <PageBanner
         title="BROS JOURNAL"
-        subtitle="Grill science, house sauce secrets, branch launches, and late-night recipes straight from the Burger Bros kitchen."
+        subtitle="Smash technique, house sauce secrets, late-night drops, and kitchen stories straight from the Burger Bros flat-top."
         breadcrumb={[{ label: 'Home', path: '/' }, { label: 'Blog' }]}
-        image={IMAGES.classicBurger}
+        image={IMAGES.heroBurger}
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16 space-y-12">
@@ -40,7 +40,6 @@ export const BlogPage: React.FC = () => {
               <SmartImage
                 src={featured.image}
                 alt={featured.title}
-                imagePosition={featured.image.includes('hero_smash_burger') ? '70% 50%' : undefined}
                 className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
               />
             </ClipReveal>

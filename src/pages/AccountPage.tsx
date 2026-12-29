@@ -27,7 +27,7 @@ export const AccountPage: React.FC = () => {
     orders,
     wishlist,
     products,
-    settings,
+    formatPrice,
     updateProfile,
     addAddress,
     deleteAddress,
@@ -213,9 +213,8 @@ export const AccountPage: React.FC = () => {
                             </p>
                           </div>
                           <div className="text-right tabular-nums">
-                            <p className="font-display text-2xl font-bold text-[#080808]">
-                              {settings.currency}
-                              {order.total.toFixed(2)}
+                            <p className="font-display text-2xl font-bold text-[#080808] whitespace-nowrap">
+                              {formatPrice(order.total)}
                             </p>
                             <p className="text-xs font-extrabold uppercase text-[#B37E00]">
                               {order.status}
@@ -255,9 +254,8 @@ export const AccountPage: React.FC = () => {
                                 <strong className="text-[#080808]">{item.quantity}x</strong> {item.name}
                                 {item.selectedSize ? ` (${item.selectedSize})` : ''}
                               </span>
-                              <span className="font-semibold">
-                                {settings.currency}
-                                {(item.unitPrice * item.quantity).toFixed(2)}
+                              <span className="font-semibold whitespace-nowrap">
+                                {formatPrice(item.unitPrice * item.quantity)}
                               </span>
                             </div>
                           ))}
@@ -425,7 +423,7 @@ export const AccountPage: React.FC = () => {
                 {savedProducts.length === 0 ? (
                   <div className="bg-white rounded-2xl border border-[#E7E5DF] p-12 text-center">
                     <p className="text-sm text-[#5C5A55] mb-5">
-                      Tap the heart on any burger or dessert to save it here.
+                      Tap the heart on any burger, fries, or shake to save it here.
                     </p>
                     <button
                       type="button"

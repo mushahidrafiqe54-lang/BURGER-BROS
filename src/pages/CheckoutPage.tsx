@@ -23,7 +23,7 @@ export const CheckoutPage: React.FC = () => {
     currentUser,
     placeOrder,
     navigate,
-    settings,
+    formatPrice,
   } = useApp();
 
   const defaultAddr =
@@ -109,7 +109,7 @@ export const CheckoutPage: React.FC = () => {
     <div className="bg-[#F8F7F4]">
       <PageBanner
         title="CHECKOUT"
-        subtitle="Fast, simple ordering with Cash on Delivery or Card on Delivery. Freshly smashed the moment you confirm."
+        subtitle="Fast, simple ordering with Cash on Delivery or Card on Delivery. Smashed fresh the moment you confirm."
         breadcrumb={[
           { label: 'Home', path: '/' },
           { label: 'Cart', path: '/cart' },
@@ -321,9 +321,8 @@ export const CheckoutPage: React.FC = () => {
                       <p className="text-xs text-[#5C5A55] truncate">{item.selectedSize}</p>
                     )}
                   </div>
-                  <span className="text-sm font-extrabold tabular-nums">
-                    {settings.currency}
-                    {(item.unitPrice * item.quantity).toFixed(2)}
+                  <span className="text-sm font-extrabold tabular-nums whitespace-nowrap">
+                    {formatPrice(item.unitPrice * item.quantity)}
                   </span>
                 </div>
               ))}
@@ -332,44 +331,34 @@ export const CheckoutPage: React.FC = () => {
             <div className="space-y-2.5 pt-4 border-t border-[#E7E5DF] text-sm tabular-nums">
               <div className="flex justify-between">
                 <span className="text-[#5C5A55]">Subtotal</span>
-                <span className="font-bold">
-                  {settings.currency}
-                  {cartSubtotal.toFixed(2)}
-                </span>
+                <span className="font-bold whitespace-nowrap">{formatPrice(cartSubtotal)}</span>
               </div>
               {cartDiscount > 0 && (
                 <div className="flex justify-between text-emerald-700">
                   <span>Promo ({appliedCoupon?.code})</span>
-                  <span className="font-bold">
-                    -{settings.currency}
-                    {cartDiscount.toFixed(2)}
-                  </span>
+                  <span className="font-bold whitespace-nowrap">-{formatPrice(cartDiscount)}</span>
                 </div>
               )}
               <div className="flex justify-between">
                 <span className="text-[#5C5A55]">Delivery Fee</span>
-                <span className="font-bold">
-                  {cartDeliveryFee === 0
-                    ? 'FREE'
-                    : `${settings.currency}${cartDeliveryFee.toFixed(2)}`}
+                <span className="font-bold whitespace-nowrap">
+                  {cartDeliveryFee === 0 ? 'FREE' : formatPrice(cartDeliveryFee)}
                 </span>
               </div>
-              <div className="pt-3 border-t border-[#E7E5DF] flex justify-between items-baseline">
+              <div className="pt-3 border-t border-[#E7E5DF] flex justify-between items-baseline gap-2">
                 <span className="font-display text-xl font-bold uppercase">Total Payable</span>
-                <span className="font-display text-3xl font-bold text-[#080808]">
-                  {settings.currency}
-                  {cartTotal.toFixed(2)}
+                <span className="font-display text-3xl font-bold text-[#080808] whitespace-nowrap">
+                  {formatPrice(cartTotal)}
                 </span>
               </div>
             </div>
 
             <button
               type="submit"
-              className="w-full h-14 rounded-lg bg-[#FFBD24] hover:bg-[#E5A617] text-[#080808] text-sm font-extrabold uppercase tracking-wider inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              className="w-full h-14 rounded-lg bg-[#FFBD24] hover:bg-[#E5A617] text-[#080808] text-sm font-extrabold uppercase tracking-wider inline-flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
             >
-              Place Order · {settings.currency}
-              {cartTotal.toFixed(2)}
-              <ArrowRight className="w-4 h-4" />
+              Place Order · {formatPrice(cartTotal)}
+              <ArrowRight className="w-4 h-4 shrink-0" />
             </button>
           </aside>
         </form>
@@ -379,7 +368,7 @@ export const CheckoutPage: React.FC = () => {
 };
 
 export const OrderConfirmedPage: React.FC = () => {
-  const { route, orders, navigate, settings } = useApp();
+  const { route, orders, navigate, formatPrice } = useApp();
   const order = route.param
     ? orders.find((o) => o.orderNumber === route.param)
     : orders[0];
@@ -441,19 +430,17 @@ export const OrderConfirmedPage: React.FC = () => {
                     <strong className="font-bold">{item.quantity}x</strong> {item.name}
                     {item.selectedSize ? ` (${item.selectedSize})` : ''}
                   </span>
-                  <span className="font-bold">
-                    {settings.currency}
-                    {(item.unitPrice * item.quantity).toFixed(2)}
+                  <span className="font-bold whitespace-nowrap">
+                    {formatPrice(item.unitPrice * item.quantity)}
                   </span>
                 </div>
               ))}
             </div>
 
-            <div className="flex justify-between items-baseline tabular-nums">
+            <div className="flex justify-between items-baseline gap-2 tabular-nums">
               <span className="font-display text-xl font-bold uppercase">Total Paid/Due</span>
-              <span className="font-display text-3xl font-bold text-[#080808]">
-                {settings.currency}
-                {order.total.toFixed(2)}
+              <span className="font-display text-3xl font-bold text-[#080808] whitespace-nowrap">
+                {formatPrice(order.total)}
               </span>
             </div>
 

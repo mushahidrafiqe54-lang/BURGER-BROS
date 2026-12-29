@@ -76,12 +76,12 @@ const ORDER_STATUSES: OrderStatus[] = [
 ];
 
 const IMAGE_PRESETS = [
-  { label: 'Triple Smash Burger', url: IMAGES.heroBurger },
-  { label: 'Classic Double Burger', url: IMAGES.classicBurger },
-  { label: 'Crispy Chicken Burger', url: IMAGES.crispyChicken },
+  { label: 'Double Bros Smash', url: IMAGES.heroBurger },
+  { label: 'Nashville Crispy Chicken', url: IMAGES.crispyChicken },
   { label: 'Loaded Fries Combo', url: IMAGES.loadedFriesCombo },
-  { label: 'Shake & Brownie', url: IMAGES.dessertShakeBrownie },
-  { label: 'Restaurant Interior', url: IMAGES.outletInterior },
+  { label: 'Crispy Chicken Wrap', url: IMAGES.crispyWrap },
+  { label: 'Dessert Duo Box', url: IMAGES.dessertShakeBrownie },
+  { label: 'Flagship Grill Interior', url: IMAGES.outletInterior },
 ];
 
 export const AdminDashboardPage: React.FC = () => {
@@ -123,6 +123,9 @@ export const AdminDashboardPage: React.FC = () => {
     updateSettings,
     updateInquiryStatus,
     showToast,
+    formatPrice,
+    currencyCode,
+    setCurrencyCode,
   } = useApp();
 
   const [tab, setTab] = useState<AdminTab>('overview');
@@ -354,9 +357,35 @@ export const AdminDashboardPage: React.FC = () => {
               {NAV_TABS.find((t) => t.id === tab)?.label}
             </h1>
           </div>
-          <span className="text-xs font-semibold text-[#5C5A55] hidden sm:inline">
-            Signed in as <strong className="text-[#080808]">{currentUser.email}</strong>
-          </span>
+          <div className="flex items-center gap-3">
+            <div className="inline-flex items-center rounded-lg border border-[#E7E5DF] bg-[#F8F7F4] p-0.5 text-[11px] font-extrabold uppercase tracking-wider">
+              <button
+                type="button"
+                onClick={() => setCurrencyCode('USD')}
+                className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                  currencyCode === 'USD'
+                    ? 'bg-[#080808] text-[#FFBD24]'
+                    : 'text-[#5C5A55] hover:text-[#080808]'
+                }`}
+              >
+                $ USD
+              </button>
+              <button
+                type="button"
+                onClick={() => setCurrencyCode('PKR')}
+                className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                  currencyCode === 'PKR'
+                    ? 'bg-[#080808] text-[#FFBD24]'
+                    : 'text-[#5C5A55] hover:text-[#080808]'
+                }`}
+              >
+                Rs PKR
+              </button>
+            </div>
+            <span className="text-xs font-semibold text-[#5C5A55] hidden sm:inline">
+              Signed in as <strong className="text-[#080808]">{currentUser.email}</strong>
+            </span>
+          </div>
         </header>
 
         <main className="p-4 sm:p-8 max-w-7xl w-full mx-auto space-y-6">
@@ -367,7 +396,7 @@ export const AdminDashboardPage: React.FC = () => {
                 {[
                   {
                     label: 'Total Revenue',
-                    value: `${settings.currency}${totalRevenue.toFixed(2)}`,
+                    value: formatPrice(totalRevenue),
                     sub: `${orders.length} total orders`,
                     icon: DollarSign,
                     dark: true,
@@ -456,9 +485,8 @@ export const AdminDashboardPage: React.FC = () => {
                           <td className="px-6 py-3.5 text-[#5C5A55]">
                             {o.items.reduce((s, i) => s + i.quantity, 0)} items
                           </td>
-                          <td className="px-6 py-3.5 font-bold">
-                            {settings.currency}
-                            {o.total.toFixed(2)}
+                          <td className="px-6 py-3.5 font-bold whitespace-nowrap">
+                            {formatPrice(o.total)}
                           </td>
                           <td className="px-6 py-3.5">
                             <span className="text-xs font-extrabold uppercase text-[#080808]">
@@ -491,14 +519,14 @@ export const AdminDashboardPage: React.FC = () => {
                       category: categories[0]?.name || 'Burgers',
                       shortDescription: '',
                       description: '',
-                      price: 12.99,
-                      rating: 4.8,
+                      price: 11.99,
+                      rating: 4.9,
                       reviewCount: 1,
-                      image: IMAGES.classicBurger,
-                      ingredients: ['Fresh Beef', 'Aged Cheddar', 'Brioche Bun'],
+                      image: IMAGES.heroBurger,
+                      ingredients: ['Dry-Aged Beef', 'Aged Cheddar', 'Brioche Bun'],
                       flavour: 'Classic',
-                      prepTime: '12 min',
-                      calories: 700,
+                      prepTime: '8 min',
+                      calories: 760,
                       isBestseller: false,
                       inStock: true,
                     })
@@ -565,7 +593,7 @@ export const AdminDashboardPage: React.FC = () => {
                       step="0.01"
                       min="0"
                       required
-                      placeholder="Price"
+                      placeholder="Price (USD $)"
                       value={editingProduct.price}
                       onChange={(e) => {
                         const val = Number(e.target.value);
@@ -704,9 +732,8 @@ export const AdminDashboardPage: React.FC = () => {
                           </div>
                         </td>
                         <td className="px-5 py-3">{p.category}</td>
-                        <td className="px-5 py-3 font-bold">
-                          {settings.currency}
-                          {p.price.toFixed(2)}
+                        <td className="px-5 py-3 font-bold whitespace-nowrap">
+                          {formatPrice(p.price)}
                         </td>
                         <td className="px-5 py-3 text-xs font-bold uppercase">
                           {p.inStock ? 'In Stock' : 'Sold Out'}
@@ -860,9 +887,8 @@ export const AdminDashboardPage: React.FC = () => {
                         {o.deliveryAddress}, {o.city}
                       </td>
                       <td className="px-5 py-3.5 text-xs">{o.paymentMethod}</td>
-                      <td className="px-5 py-3.5 font-bold">
-                        {settings.currency}
-                        {o.total.toFixed(2)}
+                      <td className="px-5 py-3.5 font-bold whitespace-nowrap">
+                        {formatPrice(o.total)}
                       </td>
                       <td className="px-5 py-3.5">
                         <select
@@ -924,9 +950,8 @@ export const AdminDashboardPage: React.FC = () => {
                         <td className="px-5 py-3.5 text-[#5C5A55]">{c.phone}</td>
                         <td className="px-5 py-3.5 text-[#5C5A55]">{c.joinedAt}</td>
                         <td className="px-5 py-3.5 font-semibold">{cOrders.length}</td>
-                        <td className="px-5 py-3.5 font-bold">
-                          {settings.currency}
-                          {spent.toFixed(2)}
+                        <td className="px-5 py-3.5 font-bold whitespace-nowrap">
+                          {formatPrice(spent)}
                         </td>
                       </tr>
                     );
@@ -950,14 +975,14 @@ export const AdminDashboardPage: React.FC = () => {
                       category: 'Food News',
                       excerpt: '',
                       content: [''],
-                      author: 'Burger Bros Team',
+                      author: 'Burger Bros Crew',
                       publishedAt: new Date().toLocaleDateString('en-US', {
                         month: 'long',
                         day: 'numeric',
                         year: 'numeric',
                       }),
                       readTime: '3 min read',
-                      image: IMAGES.classicBurger,
+                      image: IMAGES.heroBurger,
                     });
                     setBlogBodyText('');
                   }}
@@ -1106,7 +1131,7 @@ export const AdminDashboardPage: React.FC = () => {
                       hours: 'Daily: 11:00 AM – 12:00 AM',
                       mapsUrl: 'https://maps.google.com',
                       image: IMAGES.outletInterior,
-                      features: ['Dine-In', 'Pickup'],
+                      features: ['Open Smash Grill', 'Quick Pickup'],
                     })
                   }
                   className="inline-flex items-center gap-1.5 px-4 h-10 rounded-lg bg-[#FFBD24] text-[#080808] text-xs font-extrabold uppercase cursor-pointer"
@@ -1199,7 +1224,7 @@ export const AdminDashboardPage: React.FC = () => {
                       guestsLabel: '20–30 Guests',
                       price: 399,
                       description: '',
-                      includes: ['Assorted Smash Burgers', 'Loaded Fries Trays'],
+                      includes: ['20 Double Smash Burgers', '4 Loaded Fries Trays'],
                     })
                   }
                   className="inline-flex items-center gap-1.5 px-4 h-10 rounded-lg bg-[#FFBD24] text-[#080808] text-xs font-extrabold uppercase cursor-pointer"
@@ -1229,7 +1254,7 @@ export const AdminDashboardPage: React.FC = () => {
                     type="number"
                     min={0}
                     required
-                    placeholder="Price"
+                    placeholder="Price (USD $)"
                     value={editingPkg.price}
                     onChange={(e) => {
                       const val = Number(e.target.value);
@@ -1281,7 +1306,9 @@ export const AdminDashboardPage: React.FC = () => {
                     <div>
                       <p className="text-xs font-bold uppercase text-[#5C5A55]">{p.eventType} · {p.guestsLabel}</p>
                       <h3 className="font-display text-xl font-bold uppercase">{p.name}</h3>
-                      <p className="font-display text-2xl font-bold text-[#080808] tabular-nums">{settings.currency}{p.price}</p>
+                      <p className="font-display text-2xl font-bold text-[#080808] tabular-nums whitespace-nowrap">
+                        {formatPrice(p.price, { showZeroDecimals: false })}
+                      </p>
                     </div>
                     <div className="flex gap-1">
                       <button type="button" onClick={() => setEditingPkg(p)} className="p-1.5 hover:bg-[#F8F7F4] rounded cursor-pointer"><Pencil className="w-4 h-4" /></button>
@@ -1428,8 +1455,8 @@ export const AdminDashboardPage: React.FC = () => {
                       description:
                         editingCoupon.description.trim() ||
                         (editingCoupon.discountType === 'percent'
-                          ? `${value}% off orders over ${settings.currency}${editingCoupon.minOrder}`
-                          : `${settings.currency}${value} off orders over ${settings.currency}${editingCoupon.minOrder}`),
+                          ? `${value}% off orders over $${editingCoupon.minOrder}`
+                          : `$${value} off orders over $${editingCoupon.minOrder}`),
                     });
                     setEditingCoupon(null);
                   }}
@@ -1504,8 +1531,8 @@ export const AdminDashboardPage: React.FC = () => {
                     <div>
                       <p className="font-display text-2xl font-bold uppercase">{c.code}</p>
                       <p className="text-xs text-[#5C5A55] mt-1">{c.description}</p>
-                      <p className="text-xs font-bold mt-2 tabular-nums">
-                        Min order: {settings.currency}{c.minOrder}
+                      <p className="text-xs font-bold mt-2 tabular-nums whitespace-nowrap">
+                        Min order: {formatPrice(c.minOrder, { showZeroDecimals: false })}
                       </p>
                     </div>
                     <div className="flex flex-col items-end gap-2">
@@ -1663,7 +1690,7 @@ export const AdminDashboardPage: React.FC = () => {
               </div>
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold uppercase mb-1">Delivery Fee ({settingsDraft.currency})</label>
+                  <label className="block text-xs font-bold uppercase mb-1">Delivery Fee (USD $)</label>
                   <input
                     type="number"
                     min={0}
@@ -1680,7 +1707,7 @@ export const AdminDashboardPage: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold uppercase mb-1">Free Delivery Threshold ({settingsDraft.currency})</label>
+                  <label className="block text-xs font-bold uppercase mb-1">Free Delivery Threshold (USD $)</label>
                   <input
                     type="number"
                     min={0}
@@ -1690,6 +1717,52 @@ export const AdminDashboardPage: React.FC = () => {
                       setSettingsDraft({
                         ...settingsDraft,
                         freeDeliveryThreshold: Number.isFinite(val) ? Math.max(0, val) : 0,
+                      });
+                    }}
+                    className="w-full h-11 px-3 rounded-lg bg-[#F8F7F4] border border-[#E7E5DF] text-sm tabular-nums"
+                  />
+                </div>
+              </div>
+              <div className="grid sm:grid-cols-2 gap-4 pt-2 border-t border-[#E7E5DF]">
+                <div>
+                  <label className="block text-xs font-bold uppercase mb-1">Active Display Currency</label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setCurrencyCode('USD')}
+                      className={`h-11 rounded-lg border text-xs font-extrabold uppercase tracking-wider cursor-pointer transition-colors ${
+                        currencyCode === 'USD'
+                          ? 'bg-[#080808] text-[#FFBD24] border-[#080808]'
+                          : 'bg-[#F8F7F4] text-[#080808] border-[#E7E5DF] hover:border-[#080808]'
+                      }`}
+                    >
+                      $ US Dollar (USD)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setCurrencyCode('PKR')}
+                      className={`h-11 rounded-lg border text-xs font-extrabold uppercase tracking-wider cursor-pointer transition-colors ${
+                        currencyCode === 'PKR'
+                          ? 'bg-[#080808] text-[#FFBD24] border-[#080808]'
+                          : 'bg-[#F8F7F4] text-[#080808] border-[#E7E5DF] hover:border-[#080808]'
+                      }`}
+                    >
+                      Rs. Rupee (PKR)
+                    </button>
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold uppercase mb-1">PKR Exchange Rate (1 USD = Rs.)</label>
+                  <input
+                    type="number"
+                    min={1}
+                    step="1"
+                    value={settingsDraft.pkrRate ?? 278}
+                    onChange={(e) => {
+                      const val = Number(e.target.value);
+                      setSettingsDraft({
+                        ...settingsDraft,
+                        pkrRate: Number.isFinite(val) ? Math.max(1, val) : 278,
                       });
                     }}
                     className="w-full h-11 px-3 rounded-lg bg-[#F8F7F4] border border-[#E7E5DF] text-sm tabular-nums"

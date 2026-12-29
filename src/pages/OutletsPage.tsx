@@ -12,7 +12,7 @@ export const OutletsPage: React.FC = () => {
     <div className="bg-[#F8F7F4]">
       <PageBanner
         title="OUR OUTLETS"
-        subtitle="Visit any Burger Bros kitchen for sizzling dine-in energy, quick pickup shelves, and late-night thick shakes."
+        subtitle="Visit any Burger Bros kitchen for sizzling flat-top energy, thick custard shakes, crispy loaded fries, and late-night tables."
         breadcrumb={[{ label: 'Home', path: '/' }, { label: 'Outlets' }]}
         image={IMAGES.outletInterior}
       />

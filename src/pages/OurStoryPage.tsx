@@ -1,5 +1,5 @@
 import React from 'react';
-import { Award, Flame, HeartHandshake, ShieldCheck, ArrowRight } from 'lucide-react';
+import { ArrowRight, Award, Flame, HeartHandshake, ShieldCheck } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { IMAGES } from '../data/seed';
 import { PageBanner, SmartImage } from '../components/BrandUI';
@@ -8,31 +8,31 @@ import { ClipReveal, Reveal, SpinningStampBadge, TiltSurface } from '../componen
 const TIMELINE = [
   {
     year: '2019',
-    title: 'The First Flat-Top',
-    desc: 'Two brothers launched a 600 sq ft neighborhood grill counter in SoHo with four smash burgers, skin-on fries, and one golden sauce.',
+    title: 'The First Flat-Top Grill',
+    desc: 'Brothers Marcus and Leo Brooks opened a tiny 600 sq ft smash counter on Mercer Street with one scorching steel grill and a dream.',
   },
   {
     year: '2021',
-    title: 'Buttermilk Crunch & Shakes',
-    desc: 'After 30 kitchen tests, we debuted our Fiery Buttermilk Chicken sandwich and hand-spun Fudge Brownie Thick Shakes.',
+    title: 'House Sauces & Loaded Fries',
+    desc: 'After thirty-eight sauce trials, Signature Bros Sauce went viral alongside our twice-fried Cheddar Bacon Loaded Fries boxes.',
   },
   {
     year: '2023',
-    title: 'Westside Yard & Catering Fleet',
-    desc: 'Opened our second dining room in Chelsea with an outdoor patio and launched live flat-top catering for offices and weddings.',
+    title: 'Late-Night Shake Bar & Catering',
+    desc: 'Launched hand-spun custard milkshakes, warm cast-iron brownie skillets, and our live smash-slider truck for parties and weddings.',
   },
   {
     year: '2026',
     title: 'Four Kitchens Strong',
-    desc: 'Now proudly serving New York and Brooklyn with four vibrant kitchens, late-night dining, and hot thermal delivery.',
+    desc: 'Now proudly serving Manhattan, Brooklyn, and Queens with four buzzing kitchens, extended weekend hours, and crisp-locked delivery.',
   },
 ];
 
 const GALLERY = [
-  { src: IMAGES.outletInterior, label: 'Flagship Open Kitchen' },
-  { src: IMAGES.mushroomSwiss, label: 'Mushroom Swiss Truffle' },
-  { src: IMAGES.crispyWrap, label: 'Griddle-Pressed Chicken Wrap' },
-  { src: IMAGES.sidesTendersRings, label: 'Tenders & Golden Rings' },
+  { src: IMAGES.outletInterior, label: 'SoHo Flagship Grill' },
+  { src: IMAGES.heroBurger, label: 'The Double Bros Smash' },
+  { src: IMAGES.crispyChicken, label: 'Nashville Crispy Chicken' },
+  { src: IMAGES.loadedFriesCombo, label: 'Loaded Fries Feast' },
   { src: IMAGES.shakeBrownie, label: 'Fudge Brownie Thick Shake' },
   { src: IMAGES.dessertBrownie, label: 'Warm Skillet Brownie' },
 ];
@@ -44,7 +44,7 @@ export const OurStoryPage: React.FC = () => {
     <div className="bg-[#F8F7F4]">
       <PageBanner
         title="OUR STORY"
-        subtitle="Built around a blistering steel flat-top, honest ingredients, and the simple belief that great burgers bring people together."
+        subtitle="Built around a scorching flat-top grill, honest ingredients, and the simple belief that great burgers bring people together."
         breadcrumb={[{ label: 'Home', path: '/' }, { label: 'Our Story' }]}
         image={IMAGES.outletInterior}
       />
@@ -57,20 +57,20 @@ export const OurStoryPage: React.FC = () => {
               How It Started
             </p>
             <h2 className="font-display text-3xl sm:text-5xl font-bold uppercase text-[#080808] leading-tight">
-              Obsessed With Crispy Edges & Honest Flavor.
+              Obsessed With Lacy Edges & Honest Flavor.
             </h2>
             <p className="text-base text-[#5C5A55] leading-relaxed">
-              Before Burger Bros had four branches, it was a weekend backyard experiment. We grew tired of overly tall, dry pub burgers that fell apart on the first bite. So we stripped everything back: fresh chuck ground daily, pressed paper-thin on roaring steel until every edge turns caramelized and lacy, then stacked with melted cheddar and toasted brioche.
+              Before Burger Bros had four kitchens, it was a Friday-night backyard obsession. We grew tired of dry, overgrown burgers stacked with filler. So we stripped everything back: dry-aged chuck and brisket ground cold every morning, smashed hard onto dry 500°F steel, draped in aged cheddar, and tucked into toasted brioche.
             </p>
             <p className="text-base text-[#5C5A55] leading-relaxed">
-              Today, thousands of burgers leave our grills every week—whether it’s a quick solo lunch, a loud Friday night booth with friends, or a live smash station at a Brooklyn wedding.
+              Today, thousands of smash burgers leave our grills every week—whether it’s a quick SoHo lunch, a late-night shake run with friends, or a live smash slider bar at a Brooklyn wedding.
             </p>
             <button
               type="button"
               onClick={() => navigate('/menu')}
               className="btn-sheen mt-2 inline-flex items-center gap-2 px-7 h-12 rounded-lg bg-[#080808] hover:bg-[#FFBD24] hover:text-[#080808] text-white text-xs font-extrabold uppercase tracking-wider transition-colors cursor-pointer"
             >
-              Explore Our Menu
+              Explore Full Menu
               <ArrowRight className="w-4 h-4" />
             </button>
           </Reveal>
@@ -79,14 +79,13 @@ export const OurStoryPage: React.FC = () => {
               <div className="rounded-2xl overflow-hidden aspect-[4/3] bg-[#080808]">
                 <SmartImage
                   src={IMAGES.heroBurger}
-                  alt="Freshly smashed triple burger"
-                  imagePosition="70% 50%"
+                  alt="Signature Double Bros Smash burger with melted cheddar"
                   className="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
                 />
               </div>
             </ClipReveal>
             <div className="hidden sm:block absolute -bottom-6 -left-5 z-10">
-              <SpinningStampBadge dark={false} label="100% PRIME CHUCK · SMASHED HOT · " />
+              <SpinningStampBadge dark={false} />
             </div>
           </div>
         </div>
@@ -100,10 +99,10 @@ export const OurStoryPage: React.FC = () => {
               Our Mission
             </p>
             <h3 className="font-display text-3xl font-bold uppercase text-white mb-4">
-              Unbeatable Craft, Served Fast & Warm.
+              Unbeatable Craft, Served Hot & Fast.
             </h3>
             <p className="text-sm sm:text-base text-white/75 leading-relaxed">
-              To serve every guest a freshly smashed burger made from real, responsibly sourced ingredients—delivered fast, priced fairly, and wrapped with pride in every single order.
+              To serve every guest a sizzling double smash burger, crisp loaded fry box, or thick custard shake made from fresh, traceable ingredients—delivered fast and cooked with real hospitality.
             </p>
           </div>
           <div className="bg-[#FFBD24] text-[#080808] rounded-2xl p-8 sm:p-10">
@@ -111,10 +110,10 @@ export const OurStoryPage: React.FC = () => {
               Our Vision
             </p>
             <h3 className="font-display text-3xl font-bold uppercase text-[#080808] mb-4">
-              The Neighborhood Table Everyone Remembers.
+              The Neighborhood Kitchen Everyone Craves.
             </h3>
             <p className="text-sm sm:text-base text-[#080808]/85 leading-relaxed">
-              To become the most loved craft burger house across every neighborhood we enter—known for electric black-and-yellow spaces, welcoming crews, and food people genuinely crave together.
+              To become the most loved craft smash kitchen across every neighborhood we join—known for crackling edges, bold house sauces, welcoming energy, and feasts worth sharing.
             </p>
           </div>
         </div>
@@ -151,7 +150,7 @@ export const OurStoryPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Food Quality Standards */}
+      {/* Quality Standards */}
       <section className="bg-white border-y border-[#E7E5DF] py-16 sm:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="font-display text-3xl sm:text-4xl font-bold uppercase text-[#080808] mb-10 text-center">
@@ -159,10 +158,10 @@ export const OurStoryPage: React.FC = () => {
           </h2>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-7">
             {[
-              { icon: Flame, title: 'Daily Fresh Grind', desc: 'Prime chuck blended and chilled every morning—zero frozen patties ever.' },
-              { icon: ShieldCheck, title: 'Real Aged Cheddar', desc: 'Melts glossy and smooth across blistering beef edges for rich balance.' },
-              { icon: Award, title: 'Local Brioche Bakers', desc: 'Soft pillowy buns delivered each dawn and toasted in golden butter.' },
-              { icon: HeartHandshake, title: 'House-Crafted Sauces', desc: 'Every golden sauce, chipotle mayo, and slaw dressing is whisked in-house.' },
+              { icon: Flame, title: 'Fresh Daily Grind', desc: 'Dry-aged chuck, brisket, and short rib ground cold every morning.' },
+              { icon: ShieldCheck, title: '500°F Steel Sear', desc: 'Dry seasoned flat-top searing locks in juice and crispy lace.' },
+              { icon: Award, title: 'Morning Brioche', desc: 'Pillowy sesame brioche baked locally and delivered at dawn.' },
+              { icon: HeartHandshake, title: 'Scratch Sauces', desc: 'Bros Sauce, hickory BBQ, and buttermilk ranch whisked fresh daily.' },
             ].map((q) => {
               const Icon = q.icon;
               return (
@@ -179,7 +178,7 @@ export const OurStoryPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Restaurant Gallery */}
+      {/* Kitchen Gallery */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
         <div className="flex items-end justify-between gap-4 mb-10">
           <div>

@@ -1,21 +1,17 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   ArrowRight,
   Clock,
   Flame,
-  ShieldCheck,
-  Sparkles,
-  Truck,
-  Award,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { IMAGES } from '../data/seed';
 import {
-  CategoryIcon,
   ProductCard,
   SmartImage,
   StarRating,
 } from '../components/BrandUI';
+import { ExplodedBurgerHero } from '../components/ExplodedBurgerHero';
 import {
   ClipReveal,
   CountUp,
@@ -28,20 +24,27 @@ import {
   SplitHeading,
   SpotlightSection,
 } from '../components/MotionUI';
-import { ExplodedBurgerHero } from '../components/ExplodedBurgerHero';
 
 export const HomePage: React.FC<{ introDone?: boolean }> = ({ introDone = true }) => {
   const { navigate, products, categories, reviews, settings } = useApp();
+  const [featuredTab, setFeaturedTab] = useState<string>('Bestsellers');
 
-  const bestsellers = products.filter((p) => p.isBestseller).slice(0, 6);
-  const displayProducts = bestsellers.length >= 3 ? bestsellers : products.slice(0, 6);
+  const displayProducts = useMemo(() => {
+    if (featuredTab === 'Bestsellers') {
+      const bestsellers = products.filter((p) => p.isBestseller).slice(0, 6);
+      return bestsellers.length >= 3 ? bestsellers : products.slice(0, 6);
+    }
+    return products.filter((p) => p.category === featuredTab).slice(0, 6);
+  }, [featuredTab, products]);
+
   const approvedReviews = reviews.filter((r) => r.approved).slice(0, 3);
+  const FEATURED_TABS = ['Bestsellers', 'Burgers', 'Loaded Fries', 'Combos', 'Desserts'];
 
   return (
     <div className="bg-[#F8F7F4]">
-      {/* HERO SECTION */}
+      {/* HERO SECTION WITH 8-LAYER EXPLODED FLAME-GRILLED BURGER */}
       <SpotlightSection className="bg-[#080808] overflow-hidden">
-        {/* Background atmosphere: subtle ambient embers & radial golden warmth */}
+        {/* Background atmosphere: warm ember glow & floating sparks */}
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
           <div
             aria-hidden="true"
@@ -122,7 +125,7 @@ export const HomePage: React.FC<{ introDone?: boolean }> = ({ introDone = true }
               </div>
             </div>
 
-            {/* Right column: Exploded 8-layer flame-grilled burger stack stage */}
+            {/* Right column: Interactive 8-Layer Exploded Flame-Grilled Burger */}
             <div className="lg:col-span-6 order-1 lg:order-2 relative flex items-center justify-center">
               <div
                 className="hidden sm:block absolute top-2 right-0 lg:-right-2 z-20 animate-hero-up"
@@ -154,7 +157,7 @@ export const HomePage: React.FC<{ introDone?: boolean }> = ({ introDone = true }
         <Reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div>
             <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#5C5A55] mb-2">
-              Browse Cravings
+              Browse The Grill
             </p>
             <SplitHeading
               text="Food Categories"
@@ -172,24 +175,29 @@ export const HomePage: React.FC<{ introDone?: boolean }> = ({ introDone = true }
           </button>
         </Reveal>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3.5">
           {categories.map((cat, idx) => {
-            const count = products.filter((p) => p.category === cat.name).length;
+            const catProducts = products.filter((p) => p.category === cat.name);
+            const cover = catProducts[0]?.image || IMAGES.heroBurger;
             return (
-              <Reveal key={cat.id} delay={idx * 55} direction="up">
+              <Reveal key={cat.id} delay={idx * 45} direction="up">
                 <button
                   type="button"
                   onClick={() => navigate('/shop', { searchCategory: cat.name })}
-                  className="group w-full bg-white hover:bg-[#080808] border border-[#E7E5DF] hover:border-[#080808] rounded-xl p-5 flex flex-col items-center text-center transition-all duration-300 hover:-translate-y-1 hover:shadow-lg cursor-pointer"
+                  className="group w-full bg-white hover:bg-[#080808] border border-[#E7E5DF] hover:border-[#080808] rounded-xl p-2.5 flex flex-col items-center text-center transition-all duration-300 hover:-translate-y-1 hover:shadow-lg cursor-pointer"
                 >
-                  <div className="w-12 h-12 rounded-xl bg-[#FFBD24] text-[#080808] flex items-center justify-center mb-3.5 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3">
-                    <CategoryIcon name={cat.iconName} className="w-6 h-6" />
+                  <div className="w-full aspect-[4/3] rounded-lg overflow-hidden bg-[#141414] mb-3">
+                    <SmartImage
+                      src={cover}
+                      alt={cat.name}
+                      className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-108"
+                    />
                   </div>
-                  <span className="font-display text-base font-bold uppercase tracking-wide text-[#080808] group-hover:text-white">
+                  <span className="font-display text-[14px] font-bold uppercase tracking-wide text-[#080808] group-hover:text-white leading-tight">
                     {cat.name}
                   </span>
-                  <span className="text-xs text-[#5C5A55] group-hover:text-white/65 mt-1 tabular-nums">
-                    {count} {count === 1 ? 'item' : 'items'}
+                  <span className="text-[11px] text-[#5C5A55] group-hover:text-white/60 mt-0.5 mb-1 tabular-nums">
+                    {catProducts.length} {catProducts.length === 1 ? 'item' : 'items'}
                   </span>
                 </button>
               </Reveal>
@@ -198,32 +206,57 @@ export const HomePage: React.FC<{ introDone?: boolean }> = ({ introDone = true }
         </div>
       </section>
 
-      {/* BESTSELLING PRODUCTS */}
+      {/* SIGNATURE COLLECTION WITH INLINE CATEGORY TABS */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 sm:pb-24">
-        <Reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        <Reveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
           <div>
             <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#5C5A55] mb-2">
-              Fan Favorites
+              Guest Favorites
             </p>
             <SplitHeading
-              text="Bestselling Products"
+              text="Signature Collection"
               as="h2"
               className="font-display text-3xl sm:text-4xl font-bold uppercase text-[#080808]"
             />
           </div>
-          <button
-            type="button"
-            onClick={() => navigate('/shop')}
-            className="btn-sheen inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#080808] hover:bg-[#FFBD24] hover:text-[#080808] text-white text-xs font-extrabold uppercase tracking-wider transition-colors cursor-pointer whitespace-nowrap"
-          >
-            View Full Shop
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
+          <div className="flex flex-wrap items-center gap-4">
+            <div className="flex items-center gap-1 p-1 rounded-lg bg-[#EAE7E0]/75 overflow-x-auto max-w-full">
+              {FEATURED_TABS.map((tab) => (
+                <button
+                  key={tab}
+                  type="button"
+                  onClick={() => setFeaturedTab(tab)}
+                  className={`px-3.5 py-2 rounded-md text-xs font-bold uppercase tracking-wider whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+                    featuredTab === tab
+                      ? 'bg-[#080808] text-[#FFBD24] shadow-sm'
+                      : 'text-[#5C5A55] hover:text-[#080808]'
+                  }`}
+                >
+                  {tab}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={() =>
+                navigate('/shop', {
+                  searchCategory: featuredTab === 'Bestsellers' ? 'All' : featuredTab,
+                })
+              }
+              className="btn-sheen inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#080808] hover:bg-[#FFBD24] hover:text-[#080808] text-white text-xs font-extrabold uppercase tracking-wider transition-colors cursor-pointer whitespace-nowrap"
+            >
+              View All
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
         </Reveal>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7">
+        <div
+          key={featuredTab}
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7 animate-page-enter"
+        >
           {displayProducts.map((product, idx) => (
-            <Reveal key={product.id} delay={idx * 70} className="h-full">
+            <Reveal key={product.id} delay={idx * 55} className="h-full">
               <ProductCard product={product} />
             </Reveal>
           ))}
@@ -242,7 +275,7 @@ export const HomePage: React.FC<{ introDone?: boolean }> = ({ introDone = true }
               <div className="absolute inset-0 overflow-hidden">
                 <SmartImage
                   src={IMAGES.loadedFriesCombo}
-                  alt="Loaded smash fries combo meal"
+                  alt="Double Smash Loaded Combo meal with cheesy fries and iced drink"
                   className="w-full h-full object-cover brightness-105 transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#080808]/90 via-[#080808]/35 to-transparent" />
@@ -255,7 +288,7 @@ export const HomePage: React.FC<{ introDone?: boolean }> = ({ introDone = true }
                   Feast Combos Built For The Crew
                 </h3>
                 <p className="mt-3 text-sm text-white/90 leading-relaxed">
-                  Bundle our double smash burgers with golden loaded beef fries and chilled craft sodas.
+                  Stack double smash burgers with loaded cheddar fries, smoky BBQ wings, and icy drinks in one value box.
                 </p>
                 <button
                   type="button"
@@ -275,20 +308,20 @@ export const HomePage: React.FC<{ introDone?: boolean }> = ({ introDone = true }
               <div className="absolute inset-0 overflow-hidden">
                 <SmartImage
                   src={IMAGES.dessertShakeBrownie}
-                  alt="Thick chocolate fudge shake and warm skillet brownie"
+                  alt="Fudge brownie thick shake paired with warm skillet brownie sundae"
                   className="w-full h-full object-cover brightness-105 transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#080808]/90 via-[#080808]/35 to-transparent" />
               </div>
               <div className="relative max-w-md">
                 <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#FFBD24] mb-2">
-                  Late-Night Sweet Spot
+                  Sweet Late-Night Finish
                 </p>
                 <h3 className="font-display text-3xl sm:text-4xl font-bold uppercase text-white leading-tight drop-shadow-sm">
                   Thick Shakes & Warm Skillet Brownies
                 </h3>
                 <p className="mt-3 text-sm text-white/90 leading-relaxed">
-                  Hand-spun Belgian chocolate gelato shakes poured beside gooey warm dark chocolate brownies.
+                  Hand-spun chocolate custard shakes served beside molten fudge brownies, Belgian waffles, and cinnamon churros.
                 </p>
                 <button
                   type="button"
@@ -304,47 +337,52 @@ export const HomePage: React.FC<{ introDone?: boolean }> = ({ introDone = true }
         </div>
       </section>
 
-      {/* RESTAURANT FEATURES */}
-      <SpotlightSection className="bg-[#080808] text-white py-16 sm:py-20">
+      {/* KITCHEN STANDARDS — EDITORIAL NUMBERED BAND */}
+      <SpotlightSection className="bg-[#080808] text-white py-16 sm:py-22 border-y border-white/10">
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+          <Reveal className="max-w-xl mb-12">
+            <p className="text-xs font-extrabold uppercase tracking-[0.22em] text-[#FFBD24] mb-2">
+              Kitchen Standards
+            </p>
+            <h2 className="font-display text-3xl sm:text-4xl font-bold uppercase text-white leading-tight text-balance">
+              Why Every Smash Hits Harder Than The First
+            </h2>
+          </Reveal>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-10">
             {[
               {
-                icon: Flame,
-                title: 'Never Frozen Beef',
-                desc: 'Ground fresh every morning from prime chuck cuts and smashed hot to order.',
+                num: '01',
+                title: 'Ground Fresh Daily',
+                desc: 'Chuck, brisket, and short rib ground cold every morning—never frozen, zero fillers.',
               },
               {
-                icon: Truck,
-                title: 'Fast Hot Delivery',
-                desc: 'Thermal vented matte boxes keep your buns toasted and fries crisp to your door.',
+                num: '02',
+                title: '500°F Steel Sear',
+                desc: 'Pressed hard onto dry seasoned steel for crackling lacy caramelized crust in 45 seconds.',
               },
               {
-                icon: ShieldCheck,
-                title: 'Clean Ingredients',
-                desc: 'No artificial fillers. Real aged cheddar, local brioche, and house-made sauces.',
+                num: '03',
+                title: 'House-Made Sauces',
+                desc: 'Signature Bros Sauce, hickory BBQ, and herb ranch whisked from scratch before every shift.',
               },
               {
-                icon: Award,
-                title: 'Open Late Daily',
-                desc: 'Serving dinner crowds and midnight cravings until 12 AM (1 AM weekends).',
+                num: '04',
+                title: 'Crisp-Locked Delivery',
+                desc: 'Vented heat-trapping boxes keep fries golden and buns pillowy straight to your doorstep.',
               },
-            ].map((feat, idx) => {
-              const Icon = feat.icon;
-              return (
-                <Reveal key={feat.title} delay={idx * 75} direction="up">
-                  <div className="group space-y-3">
-                    <div className="w-12 h-12 rounded-xl bg-[#FFBD24] text-[#080808] flex items-center justify-center transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3">
-                      <Icon className="w-6 h-6" />
-                    </div>
-                    <h3 className="font-display text-xl font-bold uppercase tracking-wide text-white">
-                      {feat.title}
-                    </h3>
-                    <p className="text-sm text-white/70 leading-relaxed">{feat.desc}</p>
-                  </div>
-                </Reveal>
-              );
-            })}
+            ].map((feat, idx) => (
+              <Reveal key={feat.num} delay={idx * 75} direction="up">
+                <div className="group pt-5 border-t border-white/20 hover:border-[#FFBD24] transition-colors duration-300 space-y-3">
+                  <span className="font-display text-3xl font-bold text-[#FFBD24] tabular-nums block">
+                    {feat.num}
+                  </span>
+                  <h3 className="font-display text-xl font-bold uppercase tracking-wide text-white">
+                    {feat.title}
+                  </h3>
+                  <p className="text-sm text-white/70 leading-relaxed">{feat.desc}</p>
+                </div>
+              </Reveal>
+            ))}
           </div>
         </div>
       </SpotlightSection>
@@ -358,14 +396,14 @@ export const HomePage: React.FC<{ introDone?: boolean }> = ({ introDone = true }
                 <ParallaxFrame speed={18} className="w-full h-full">
                   <SmartImage
                     src={IMAGES.outletInterior}
-                    alt="Burger Bros flagship restaurant interior with open kitchen grill"
+                    alt="Burger Bros flagship smash burger kitchen and warm dining room"
                     className="w-full h-full object-cover brightness-105 transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
                   />
                 </ParallaxFrame>
               </div>
             </ClipReveal>
             <div className="hidden sm:block absolute -bottom-6 -right-5 z-10">
-              <SpinningStampBadge dark={false} label="FRESHLY SMASHED · EST. 2019 · NYC · " />
+              <SpinningStampBadge dark={false} />
             </div>
           </div>
           <Reveal direction="right" delay={100} className="lg:col-span-6 space-y-5">
@@ -376,21 +414,21 @@ export const HomePage: React.FC<{ introDone?: boolean }> = ({ introDone = true }
               Born On A Single Flat-Top. Built For The Neighborhood.
             </h2>
             <p className="text-base text-[#5C5A55] leading-relaxed">
-              Started by two brothers obsessed with crispy seared edges and warm hospitality, Burger Bros opened its first grill counter in 2019 with just four burgers and one golden sauce. Today we run four bustling kitchens—and every single patty is still pressed fresh to order.
+              Started by brothers Marcus and Leo Brooks in 2019 with one blistering steel grill and thirty-eight tries at the perfect house sauce, Burger Bros grew into four buzzing New York kitchens—still smashing every single patty fresh to order.
             </p>
             <div className="grid grid-cols-2 gap-6 pt-2 border-t border-[#E7E5DF]">
               <div className="flex items-start gap-3">
-                <Clock className="w-5 h-5 text-[#080808] shrink-0 mt-0.5" />
+                <Flame className="w-5 h-5 text-[#080808] shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-display font-bold uppercase text-lg">90 Seconds</p>
-                  <p className="text-xs text-[#5C5A55]">Optimal sear at 475°F for lacy edges</p>
+                  <p className="font-display font-bold uppercase text-lg">500°F Sear</p>
+                  <p className="text-xs text-[#5C5A55]">Lacy crispy edges on every double patty</p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
-                <Sparkles className="w-5 h-5 text-[#080808] shrink-0 mt-0.5" />
+                <Clock className="w-5 h-5 text-[#080808] shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-display font-bold uppercase text-lg">4 Branches</p>
-                  <p className="text-xs text-[#5C5A55]">Serving New York & Brooklyn daily</p>
+                  <p className="font-display font-bold uppercase text-lg">4 Kitchens</p>
+                  <p className="text-xs text-[#5C5A55]">Open late across Manhattan, Brooklyn & Queens</p>
                 </div>
               </div>
             </div>

@@ -8,6 +8,7 @@ import {
   CateringPackage,
   ContactInquiry,
   Coupon,
+  CurrencyCode,
   NewsletterSub,
   Order,
   OrderStatus,
@@ -32,7 +33,7 @@ import {
   INITIAL_USERS,
 } from '../data/seed';
 
-const STORAGE_KEY = 'burger_bros_store_v1';
+const STORAGE_KEY = 'burger_bros_store_v2';
 
 interface PersistedState {
   products: Product[];
@@ -45,6 +46,7 @@ interface PersistedState {
   users: User[];
   orders: Order[];
   settings: WebsiteSettings;
+  currencyCode: CurrencyCode;
   cart: CartItem[];
   wishlist: string[];
   currentUserId: string | null;
@@ -68,9 +70,16 @@ function asArray<T>(val: unknown, fallback: T[]): T[] {
 
 function loadState(): PersistedState {
   try {
+    localStorage.removeItem('burger_bros_store_v1');
+    localStorage.removeItem('brew_bros_store_v1');
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<PersistedState>;
+      const brand = (parsed.settings?.brandName || '').toLowerCase();
+      if (brand.includes('brew')) {
+        localStorage.removeItem(STORAGE_KEY);
+        throw new Error('reset stale cafe state');
+      }
       const existingProducts = asArray<Product>(parsed.products, INITIAL_PRODUCTS).filter(
         (p) => p && typeof p.id === 'string' && typeof p.name === 'string' && Number.isFinite(p.price),
       );
@@ -116,7 +125,12 @@ function loadState(): PersistedState {
           (rawSettings.freeDeliveryThreshold as number) >= 0
             ? Number(rawSettings.freeDeliveryThreshold)
             : INITIAL_SETTINGS.freeDeliveryThreshold,
+        pkrRate:
+          Number.isFinite(rawSettings.pkrRate) && (rawSettings.pkrRate as number) > 0
+            ? Number(rawSettings.pkrRate)
+            : INITIAL_SETTINGS.pkrRate,
       };
+      const currencyCode: CurrencyCode = parsed.currencyCode === 'PKR' ? 'PKR' : 'USD';
       const productImgMap = new Map(mergedProducts.map((p) => [p.id, { image: p.image, imagePosition: p.imagePosition }]));
       const safeCart = Array.isArray(parsed.cart)
         ? parsed.cart
@@ -156,6 +170,7 @@ function loadState(): PersistedState {
         users: asArray(parsed.users, INITIAL_USERS),
         orders: syncedOrders,
         settings,
+        currencyCode,
         cart: safeCart,
         wishlist: Array.isArray(parsed.wishlist) ? parsed.wishlist : [],
         currentUserId: typeof parsed.currentUserId === 'string' ? parsed.currentUserId : null,
@@ -180,6 +195,7 @@ function loadState(): PersistedState {
     users: INITIAL_USERS,
     orders: INITIAL_ORDERS,
     settings: INITIAL_SETTINGS,
+    currencyCode: 'USD',
     cart: [],
     wishlist: [],
     currentUserId: null,
@@ -240,6 +256,10 @@ interface AppContextValue {
   users: User[];
   orders: Order[];
   settings: WebsiteSettings;
+  currencyCode: CurrencyCode;
+  setCurrencyCode: (code: CurrencyCode) => void;
+  pkrRate: number;
+  formatPrice: (usdAmount: number, options?: { showZeroDecimals?: boolean }) => string;
   cateringInquiries: CateringInquiry[];
   contactInquiries: ContactInquiry[];
   newsletterSubs: NewsletterSub[];
@@ -392,6 +412,30 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   };
 
+  const pkrRate = useMemo(
+    () => (Number.isFinite(state.settings.pkrRate) && (state.settings.pkrRate as number) > 0 ? Number(state.settings.pkrRate) : 278),
+    [state.settings.pkrRate],
+  );
+
+  const formatPrice: AppContextValue['formatPrice'] = (usdAmount, options) => {
+    const safe = Number.isFinite(usdAmount) ? usdAmount : 0;
+    const abs = Math.abs(safe);
+    if (state.currencyCode === 'PKR') {
+      const pkr = Math.round(abs * pkrRate);
+      return `Rs. ${pkr.toLocaleString('en-US')}`;
+    }
+    const decimals = options?.showZeroDecimals === false && Number.isInteger(abs) ? 0 : 2;
+    return `$${abs.toFixed(decimals)}`;
+  };
+
+  const setCurrencyCode = (code: CurrencyCode) => {
+    setState((prev) => ({ ...prev, currencyCode: code }));
+    showToast(
+      code === 'PKR' ? 'Prices switched to Pakistani Rupees (Rs.)' : 'Prices switched to US Dollars ($)',
+      'info',
+    );
+  };
+
   const currentUser = useMemo(
     () => state.users.find((u) => u.id === state.currentUserId) || null,
     [state.users, state.currentUserId],
@@ -518,7 +562,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (cartSubtotal < found.minOrder) {
       return {
         ok: false,
-        message: `Add ${state.settings.currency}${(found.minOrder - cartSubtotal).toFixed(2)} more to unlock ${found.code}.`,
+        message: `Add ${formatPrice(found.minOrder - cartSubtotal)} more to unlock ${found.code}.`,
       };
     }
     setState((prev) => ({ ...prev, appliedCouponCode: found.code }));
@@ -1005,6 +1049,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         users: state.users,
         orders: state.orders,
         settings: state.settings,
+        currencyCode: state.currencyCode,
+        setCurrencyCode,
+        pkrRate,
+        formatPrice,
         cateringInquiries: state.cateringInquiries,
         contactInquiries: state.contactInquiries,
         newsletterSubs: state.newsletterSubs,

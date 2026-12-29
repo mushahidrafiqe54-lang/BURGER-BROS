@@ -1,13 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { RotateCcw } from 'lucide-react';
 
-interface BurgerLayerSpec {
+interface BurgerLayer {
   id: string;
   src: string;
   alt: string;
   widthPct: number;
   stackedBottomPct: number;
-  explodedOffsetPct: number; // % of stage height from stacked position (negative = higher up)
+  explodedOffsetPct: number;
   zIndex: number;
   delayMs: number;
   floatAmpPx: number;
@@ -16,10 +16,9 @@ interface BurgerLayerSpec {
   rotateExplodedDeg: number;
 }
 
-const FLAME_SRC = '/src/assets/images/hero_fire_flames_1798529994071.jpg';
+const FLAME_BACKDROP_SRC = '/src/assets/images/hero_fire_flames_1798529994071.jpg';
 
-// Ordered bottom-to-top so the sequential slam builds naturally like a real smash burger
-const BURGER_LAYERS: BurgerLayerSpec[] = [
+const BURGER_LAYERS: BurgerLayer[] = [
   {
     id: 'bottom-bun',
     src: '/src/assets/images/layer_bottom_bun.png',
@@ -134,17 +133,7 @@ const BURGER_LAYERS: BurgerLayerSpec[] = [
   },
 ];
 
-interface SteamSpec {
-  left: string;
-  bottom: string;
-  size: string;
-  drift: string;
-  dur: string;
-  delay: string;
-  opacity: string;
-}
-
-const STEAM_PLUMES: SteamSpec[] = [
+const STEAM_PLUMES = [
   { left: '22%', bottom: '36%', size: '96px', drift: '-34px', dur: '4.6s', delay: '0s', opacity: '0.32' },
   { left: '50%', bottom: '38%', size: '112px', drift: '18px', dur: '5.1s', delay: '0.9s', opacity: '0.28' },
   { left: '72%', bottom: '35%', size: '98px', drift: '36px', dur: '4.4s', delay: '1.6s', opacity: '0.3' },
@@ -152,18 +141,19 @@ const STEAM_PLUMES: SteamSpec[] = [
   { left: '64%', bottom: '41%', size: '88px', drift: '28px', dur: '4.2s', delay: '3.0s', opacity: '0.27' },
 ];
 
-type BurgerPhase = 'exploded' | 'stacked';
-
-export const ExplodedBurgerHero: React.FC<{ introDone?: boolean }> = ({ introDone = true }) => {
+export const ExplodedBurgerHero: React.FC<{
+  introDone?: boolean;
+  compact?: boolean;
+}> = ({ introDone = true, compact = false }) => {
   const prefersReduced =
     typeof window !== 'undefined' &&
-    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
 
-  const [phase, setPhase] = useState<BurgerPhase>(prefersReduced ? 'stacked' : 'exploded');
-  const [steaming, setSteaming] = useState<boolean>(prefersReduced);
-  const [impactKey, setImpactKey] = useState(0);
+  const [phase, setPhase] = useState<'exploded' | 'stacked'>(prefersReduced ? 'stacked' : 'exploded');
+  const [settled, setSettled] = useState(prefersReduced);
+  const [impactCycle, setImpactCycle] = useState(0);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
-  const stageRef = useRef<HTMLDivElement | null>(null);
+  const containerRef = useRef<HTMLDivElement | null>(null);
   const timersRef = useRef<number[]>([]);
 
   const clearTimers = () => {
@@ -171,57 +161,48 @@ export const ExplodedBurgerHero: React.FC<{ introDone?: boolean }> = ({ introDon
     timersRef.current = [];
   };
 
-  // Trigger dramatic exploded-to-stacked sequence right after the 5s IntroSplash lifts
   useEffect(() => {
     clearTimers();
     if (!introDone) {
       setPhase('exploded');
-      setSteaming(false);
+      setSettled(false);
       return;
     }
     if (prefersReduced) {
       setPhase('stacked');
-      setSteaming(true);
+      setSettled(true);
       return;
     }
-
     setPhase('exploded');
-    setSteaming(false);
-
-    // Hold floating exploded burger over flames so visitor clearly sees every layer
-    const stackTimer = window.setTimeout(() => {
+    setSettled(false);
+    const t1 = window.setTimeout(() => {
       setPhase('stacked');
     }, 850);
-
-    // Release warm sizzling steam & golden impact glow as the top bun lands
-    const steamTimer = window.setTimeout(() => {
-      setSteaming(true);
-      setImpactKey((k) => k + 1);
-    }, 850 + 1350);
-
-    timersRef.current = [stackTimer, steamTimer];
+    const t2 = window.setTimeout(() => {
+      setSettled(true);
+      setImpactCycle((c) => c + 1);
+    }, 2200);
+    timersRef.current = [t1, t2];
     return clearTimers;
   }, [introDone, prefersReduced]);
 
-  const handleToggleReplay = () => {
+  const toggleStack = () => {
     clearTimers();
     if (phase === 'stacked') {
-      // Explode back open so user can inspect all floating layers
-      setSteaming(false);
+      setSettled(false);
       setPhase('exploded');
     } else {
-      // Slam all 8 layers back together with steam
       setPhase('stacked');
       const t = window.setTimeout(() => {
-        setSteaming(true);
-        setImpactKey((k) => k + 1);
+        setSettled(true);
+        setImpactCycle((c) => c + 1);
       }, 1300);
       timersRef.current = [t];
     }
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    const el = stageRef.current;
+    const el = containerRef.current;
     if (!el || prefersReduced) return;
     const rect = el.getBoundingClientRect();
     const nx = (e.clientX - rect.left) / rect.width - 0.5;
@@ -230,64 +211,66 @@ export const ExplodedBurgerHero: React.FC<{ introDone?: boolean }> = ({ introDon
   };
 
   const handlePointerLeave = () => setTilt({ x: 0, y: 0 });
-
   const isStacked = phase === 'stacked';
 
   return (
     <div
-      ref={stageRef}
+      ref={containerRef}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className="relative flex flex-col items-center justify-center select-none w-full"
+      className={`relative flex flex-col items-center justify-center select-none w-full ${
+        compact ? 'lg:items-end' : ''
+      }`}
     >
-      {/* Interactive 8-layer burger stage */}
       <button
         type="button"
-        onClick={handleToggleReplay}
+        onClick={toggleStack}
         aria-label={isStacked ? 'Explode burger layers' : 'Stack burger layers together'}
-        className="group relative w-full max-w-[360px] sm:max-w-[420px] lg:max-w-[460px] aspect-[440/600] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFBD24] rounded-3xl"
+        className={`group relative w-full aspect-[440/600] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFBD24] rounded-3xl ${
+          compact
+            ? 'max-w-[260px] sm:max-w-[300px] lg:max-w-[310px]'
+            : 'max-w-[360px] sm:max-w-[420px] lg:max-w-[460px]'
+        }`}
       >
-        {/* Ambient golden-amber grill heat glow */}
+        {/* Warm radial ember glow blending seamlessly into the hero background */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute left-1/2 bottom-[8%] -translate-x-1/2 w-[118%] h-[78%] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(255,152,24,0.42)_0%,rgba(214,76,12,0.18)_45%,transparent_72%)] blur-[26px]"
         />
 
-        {/* Living fire flames layer A (screen-blended so black vanishes into #080808) */}
+        {/* Seamless radial-masked dual flickering flame backdrop */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-[-22%] bottom-[2%] h-[88%] overflow-visible"
           style={{
-            WebkitMaskImage:
-              'radial-gradient(ellipse 58% 62% at 50% 62%, #000 35%, transparent 82%)',
-            maskImage:
-              'radial-gradient(ellipse 58% 62% at 50% 62%, #000 35%, transparent 82%)',
+            WebkitMaskImage: 'radial-gradient(ellipse 58% 62% at 50% 62%, #000 35%, transparent 82%)',
+            maskImage: 'radial-gradient(ellipse 58% 62% at 50% 62%, #000 35%, transparent 82%)',
           }}
         >
           <img
-            src={FLAME_SRC}
+            src={FLAME_BACKDROP_SRC}
             alt=""
             draggable={false}
             className="animate-flame-a absolute left-1/2 bottom-0 w-[108%] h-full object-cover object-bottom mix-blend-screen opacity-85"
           />
           <img
-            src={FLAME_SRC}
+            src={FLAME_BACKDROP_SRC}
             alt=""
             draggable={false}
             className="animate-flame-b absolute left-1/2 bottom-[-4%] w-[98%] h-[92%] object-cover object-bottom mix-blend-screen opacity-50"
           />
         </div>
 
-        {/* Golden radial slam pulse when top bun lands */}
-        {steaming && impactKey > 0 && (
+        {/* Golden impact glow pulse when layers slam into place */}
+        {settled && impactCycle > 0 && (
           <div
-            key={impactKey}
+            key={impactCycle}
             aria-hidden="true"
             className="animate-stack-impact pointer-events-none absolute left-1/2 bottom-[14%] w-[86%] h-[24%] rounded-full bg-[#FFBD24]/55 blur-[42px]"
           />
         )}
 
-        {/* Grounded contact shadow beneath the bottom bun */}
+        {/* Dynamic ground shadow underneath bottom bun */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute left-1/2 bottom-[11.5%] -translate-x-1/2 h-[7%] rounded-full bg-black/80 blur-[14px] transition-all duration-700"
@@ -297,8 +280,8 @@ export const ExplodedBurgerHero: React.FC<{ introDone?: boolean }> = ({ introDon
           }}
         />
 
-        {/* Back sizzling steam wisps rising behind patty & cheese once stacked */}
-        {steaming && (
+        {/* Back rising warm steam plumes */}
+        {settled && (
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[5] overflow-visible">
             {STEAM_PLUMES.slice(0, 3).map((plume, idx) => (
               <span
@@ -324,19 +307,18 @@ export const ExplodedBurgerHero: React.FC<{ introDone?: boolean }> = ({ introDon
           </div>
         )}
 
-        {/* Burger layers container with subtle 3D mouse parallax */}
+        {/* Interactive pointer-parallax container holding all 8 burger layers */}
         <div
           className="relative w-full h-full transition-transform duration-300 ease-out"
-          style={{
-            transform: `translate3d(${tilt.x}px, ${tilt.y}px, 0)`,
-          }}
+          style={{ transform: `translate3d(${tilt.x}px, ${tilt.y}px, 0)` }}
         >
           {BURGER_LAYERS.map((layer) => {
-            const dy = isStacked ? 0 : layer.explodedOffsetPct;
-            const rot = isStacked ? 0 : layer.rotateExplodedDeg;
-            const scale = isStacked ? 1 : 0.97;
-            // When stacking, drop bottom-to-top; when exploding, float open immediately with crisp wave
-            const delay = isStacked ? `${layer.delayMs}ms` : `${Math.round((1120 - layer.delayMs) * 0.22)}ms`;
+            const offsetPct = isStacked ? 0 : layer.explodedOffsetPct;
+            const rotateDeg = isStacked ? 0 : layer.rotateExplodedDeg;
+            const scaleVal = isStacked ? 1 : 0.97;
+            const delay = isStacked
+              ? `${layer.delayMs}ms`
+              : `${Math.round((1120 - layer.delayMs) * 0.22)}ms`;
 
             return (
               <div
@@ -344,9 +326,11 @@ export const ExplodedBurgerHero: React.FC<{ introDone?: boolean }> = ({ introDon
                 className="pointer-events-none absolute inset-0"
                 style={{
                   zIndex: layer.zIndex,
-                  transform: `translate3d(0, ${dy}%, 0)`,
+                  transform: `translate3d(0, ${offsetPct}%, 0)`,
                   transition: `transform ${isStacked ? '680ms' : '640ms'} ${
-                    isStacked ? 'cubic-bezier(0.22, 1, 0.36, 1)' : 'cubic-bezier(0.16, 1, 0.3, 1)'
+                    isStacked
+                      ? 'cubic-bezier(0.22, 1, 0.36, 1)'
+                      : 'cubic-bezier(0.16, 1, 0.3, 1)'
                   } ${delay}`,
                   willChange: 'transform',
                 }}
@@ -371,7 +355,7 @@ export const ExplodedBurgerHero: React.FC<{ introDone?: boolean }> = ({ introDon
                     style={{
                       width: `${layer.widthPct}%`,
                       bottom: `${layer.stackedBottomPct}%`,
-                      transform: `translate3d(-50%, 0, 0) rotate(${rot}deg) scale(${scale})`,
+                      transform: `translate3d(-50%, 0, 0) rotate(${rotateDeg}deg) scale(${scaleVal})`,
                       transition: `transform 620ms cubic-bezier(0.22, 1, 0.36, 1) ${delay}`,
                     }}
                   />
@@ -381,8 +365,8 @@ export const ExplodedBurgerHero: React.FC<{ introDone?: boolean }> = ({ introDon
           })}
         </div>
 
-        {/* Front translucent sizzling steam wisps drifting off the hot burger edges */}
-        {steaming && (
+        {/* Front wispy rising steam plumes */}
+        {settled && (
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[95] overflow-visible">
             {STEAM_PLUMES.slice(2).map((plume, idx) => (
               <span
@@ -409,10 +393,10 @@ export const ExplodedBurgerHero: React.FC<{ introDone?: boolean }> = ({ introDon
         )}
       </button>
 
-      {/* Subtle interactive hint button to explode / restack anytime */}
+      {/* Clean minimal toggle matching burgerbros-theta.vercel.app */}
       <button
         type="button"
-        onClick={handleToggleReplay}
+        onClick={toggleStack}
         className="relative z-10 -mt-3 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-white/55 hover:text-[#FFBD24] transition-colors cursor-pointer"
       >
         <RotateCcw className="w-3.5 h-3.5" />

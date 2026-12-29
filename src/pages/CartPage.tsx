@@ -29,6 +29,7 @@ export const CartPage: React.FC = () => {
     navigate,
     settings,
     coupons,
+    formatPrice,
   } = useApp();
 
   const [couponInput, setCouponInput] = useState('');
@@ -45,7 +46,7 @@ export const CartPage: React.FC = () => {
     <div className="bg-[#F8F7F4]">
       <PageBanner
         title="SHOPPING CART"
-        subtitle="Review your order items, apply a promo code, and head to checkout when you’re ready to eat."
+        subtitle="Review your burger feast, apply a promo code, and head to checkout when you’re ready."
         breadcrumb={[{ label: 'Home', path: '/' }, { label: 'Cart' }]}
         image={IMAGES.loadedFriesCombo}
       />
@@ -60,7 +61,7 @@ export const CartPage: React.FC = () => {
               Your Cart Is Empty
             </h2>
             <p className="text-sm text-[#5C5A55] mb-7">
-              Add freshly smashed burgers, loaded fries, wraps, or thick shakes to get your order rolling.
+              Add freshly smashed burgers, loaded cheddar fries, crispy wraps, or thick shakes to get your feast rolling.
             </p>
             <button
               type="button"
@@ -117,8 +118,7 @@ export const CartPage: React.FC = () => {
                           </p>
                         )}
                         <p className="text-xs font-semibold text-[#5C5A55] mt-1 tabular-nums">
-                          {settings.currency}
-                          {item.unitPrice.toFixed(2)} each
+                          {formatPrice(item.unitPrice)} each
                         </p>
                       </div>
 
@@ -145,9 +145,8 @@ export const CartPage: React.FC = () => {
                           </button>
                         </div>
 
-                        <span className="font-display text-xl font-bold text-[#080808] w-20 text-right tabular-nums">
-                          {settings.currency}
-                          {(item.unitPrice * item.quantity).toFixed(2)}
+                        <span className="font-display text-xl font-bold text-[#080808] min-w-[5.5rem] text-right tabular-nums whitespace-nowrap">
+                          {formatPrice(item.unitPrice * item.quantity)}
                         </span>
 
                         <button
@@ -238,16 +237,14 @@ export const CartPage: React.FC = () => {
                 <div className="flex justify-between">
                   <span className="text-[#5C5A55]">Subtotal</span>
                   <span className="font-bold text-[#080808]">
-                    {settings.currency}
-                    {cartSubtotal.toFixed(2)}
+                    {formatPrice(cartSubtotal)}
                   </span>
                 </div>
                 {cartDiscount > 0 && (
                   <div className="flex justify-between text-emerald-700">
                     <span>Discount ({appliedCoupon?.code})</span>
                     <span className="font-bold">
-                      -{settings.currency}
-                      {cartDiscount.toFixed(2)}
+                      -{formatPrice(cartDiscount)}
                     </span>
                   </div>
                 )}
@@ -256,22 +253,41 @@ export const CartPage: React.FC = () => {
                   <span className="font-bold text-[#080808]">
                     {cartDeliveryFee === 0
                       ? 'FREE'
-                      : `${settings.currency}${cartDeliveryFee.toFixed(2)}`}
+                      : formatPrice(cartDeliveryFee)}
                   </span>
                 </div>
-                {cartDeliveryFee > 0 && (
-                  <p className="text-xs text-[#5C5A55]">
-                    Free delivery on orders over {settings.currency}
-                    {settings.freeDeliveryThreshold}.
-                  </p>
-                )}
+                <div className="space-y-1.5 pt-1">
+                  <div className="flex items-center justify-between text-xs font-medium">
+                    <span className={cartDeliveryFee === 0 ? 'text-emerald-700 font-semibold' : 'text-[#5C5A55]'}>
+                      {cartDeliveryFee === 0
+                        ? 'Free delivery unlocked'
+                        : `Add ${formatPrice(Math.max(0, settings.freeDeliveryThreshold - (cartSubtotal - cartDiscount)))} more for free delivery`}
+                    </span>
+                    <span className="tabular-nums text-[#5C5A55]">
+                      {Math.min(
+                        100,
+                        Math.round(((cartSubtotal - cartDiscount) / Math.max(1, settings.freeDeliveryThreshold)) * 100),
+                      )}%
+                    </span>
+                  </div>
+                  <div className="h-1.5 w-full rounded-full bg-[#EAE7E0] overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-[#FFBD24] transition-all duration-500 ease-out"
+                      style={{
+                        width: `${Math.min(
+                          100,
+                          Math.max(0, ((cartSubtotal - cartDiscount) / Math.max(1, settings.freeDeliveryThreshold)) * 100),
+                        )}%`,
+                      }}
+                    />
+                  </div>
+                </div>
                 <div className="pt-3 border-t border-[#E7E5DF] flex justify-between items-baseline">
                   <span className="font-display text-lg font-bold uppercase text-[#080808]">
                     Total Amount
                   </span>
                   <span className="font-display text-3xl font-bold text-[#080808]">
-                    {settings.currency}
-                    {cartTotal.toFixed(2)}
+                    {formatPrice(cartTotal)}
                   </span>
                 </div>
               </div>
